@@ -285,13 +285,13 @@ function hero(p, lang) {
   // A deep-teal panel with the faded map in it (2026-11-30, round 4). The headline and two actions sit in the middle; a phone
   // rises out of the panel's bottom edge showing the first WhatsApp message, and the four facts of the first visit float
   // around it. Scrolling lifts the phone further (site.js). On phones the facts are a plain line instead of floating cards.
-  const facts = ar ? [`كشف كامل حوالي ${SERVICES[0].minutes} دقيقة`, 'في بيتك', 'الدفع نقداً بعد الجلسة', 'بإشراف أخصائي من المؤسسين']
-    : [`A full assessment, about ${SERVICES[0].minutes} min`, 'At your home', 'Pay cash after the session', 'Overseen by a specialist founder'];
+  const facts = ar ? [`كشف كامل حوالي ${SERVICES[0].minutes} دقيقة`, 'في بيتك', 'الدفع نقداً بعد الجلسة', 'بمتابعة دكتور علاج طبيعي']
+    : [`A full assessment, about ${SERVICES[0].minutes} min`, 'At your home', 'Pay cash after the session', 'Followed by a physiotherapy doctor'];
   const kit = phoneKit(lang);
   return `<section class="hero lift"><div class="hero-panel"><div class="hero-bgmap" aria-hidden="true">${egyptArt(lang)}</div><div class="wrap hero-in solo">
   <div class="hero-text">
     <h1>${ar ? `علاجك يوصلك <span class="mark">لحد بيتك</span>` : `Physiotherapy that comes <span class="mark">to your home</span>`}</h1>
-    <p class="lead">${ar ? `نبدأ بكشف كامل في البيت لمدة ${SERVICES[0].minutes} دقيقة، ثم خطة علاج طبيعي يشرف عليها أخصائي من مؤسسي Nile&nbsp;Therapy، لك أو لحد من عيلتك.` : `We start with a full ${SERVICES[0].minutes}-minute assessment at home, then a physiotherapy plan overseen by one of Nile Therapy's specialist founders, for you or someone in your family.`}</p>
+    <p class="lead">${ar ? `نبدأ بكشف كامل في البيت لمدة ${SERVICES[0].minutes} دقيقة، ثم خطة علاج طبيعي يتابعها دكتور علاج طبيعي، لك أو لحد من عيلتك.` : `We start with a full ${SERVICES[0].minutes}-minute assessment at home, then a physiotherapy plan followed up by a physiotherapy doctor, for you or someone in your family.`}</p>
     <ul class="hero-facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>
     <div class="hero-cta">
       <a class="btn book lg" href="${r(book)}" data-track="book:hero">${icon('cal')}${ar ? 'احجز زيارة منزلية' : 'Book a home visit'}</a>
@@ -447,13 +447,13 @@ function phoneKit(lang) {
     chatMe: 'أهلاً، عايز أحجز كشف منزلي لوالدي في مدينة نصر', chatUs: 'أهلاً بيك. نتصل بحضرتك خلال دقائق نحدد الموعد', today: 'اليوم',
     calling: 'مكالمة واردة', answer: 'رد', later: 'لاحقاً',
     check: ['التاريخ المرضي والتقارير', 'الحركة', 'القوة', 'مدى المفاصل', 'الألم'], checkT: 'الكشف المنزلي',
-    plan: 'خطة العلاج', goal: 'الهدف: المشي بدون ألم', sess: '8 جلسات · مرتين في الأسبوع', ex: 'تمارين منزلية يومية', by: 'يشرف عليها أخصائي من المؤسسين',
+    plan: 'خطة العلاج', goal: 'الهدف: المشي بدون ألم', sess: '8 جلسات · مرتين في الأسبوع', ex: 'تمارين منزلية يومية', by: 'يتابعها دكتور علاج طبيعي',
     paid: 'تم الدفع نقداً', paidSub: 'بعد الجلسة · في البيت', cur: 'ج.م',
   } : {
     chatMe: 'Hi, I\'d like a home assessment for my father in Nasr City', chatUs: 'Hello! We\'ll call you in a few minutes to set the time', today: 'Today',
     calling: 'Incoming call', answer: 'Answer', later: 'Later',
     check: ['History and reports', 'Movement', 'Strength', 'Joint range', 'Pain'], checkT: 'Home assessment',
-    plan: 'Treatment plan', goal: 'Goal: walking without pain', sess: '8 sessions · twice a week', ex: 'Daily home exercises', by: 'Overseen by a specialist founder',
+    plan: 'Treatment plan', goal: 'Goal: walking without pain', sess: '8 sessions · twice a week', ex: 'Daily home exercises', by: 'Followed up by a physiotherapy doctor',
     paid: 'Paid in cash', paidSub: 'After the session · at home', cur: 'EGP',
   };
   const screens = [
@@ -475,10 +475,10 @@ function timeline(lang) {
   // the previous one leaves through the top (site.js). Short screens and no-JS get the plain list.
   const s = ar ? [['cal', 'احجز', 'نموذج قصير أو رسالة واتساب.'], ['phone', 'نتصل بك', 'نؤكد الموعد ونفهم الحالة.'],
       ['pulse', 'كشف كامل في البيت', `حوالي ${first.minutes} دقيقة: التاريخ المرضي والتقارير، ثم الحركة والقوة ومدى المفاصل والألم.`],
-      ['target', 'خطة علاج مكتوبة', 'أهداف واضحة وعدد الجلسات وتمارين منزلية، يشرف عليها أخصائي من المؤسسين.'], ['cash', 'ادفع بعد الجلسة', 'نقداً، بدون أي دفع أونلاين.']]
+      ['target', 'خطة علاج مكتوبة', 'أهداف واضحة وعدد الجلسات وتمارين منزلية، يتابعها دكتور علاج طبيعي.'], ['cash', 'ادفع بعد الجلسة', 'نقداً، بدون أي دفع أونلاين.']]
     : [['cal', 'Book', 'A short form or a WhatsApp message.'], ['phone', 'We call you', 'We confirm the time and understand the case.'],
       ['pulse', 'A full assessment at home', `About ${first.minutes} minutes: history and reports, then movement, strength, joint range and pain.`],
-      ['target', 'A written plan', 'Clear goals, the number of sessions and home exercises, overseen by a specialist founder.'], ['cash', 'Pay after the session', 'Cash, nothing online.']];
+      ['target', 'A written plan', 'Clear goals, the number of sessions and home exercises, followed up by a physiotherapy doctor.'], ['cash', 'Pay after the session', 'Cash, nothing online.']];
   const kit = phoneKit(lang);
   return `<section class="sec how-sec"><div class="wrap"><div class="story" data-active="0" style="--n:${s.length}"><div class="story-card how">
   <div class="story-text">
