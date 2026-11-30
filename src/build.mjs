@@ -307,8 +307,8 @@ function hero(p, lang) {
 }
 // One sentence, big, whose words light up one by one as it scrolls through the screen (site.js). Without JS it is simply dark.
 function statement(lang) {
-  const t = lang === 'ar' ? 'نجيب لك أخصائي العلاج الطبيعي لحد بيتك. نبدأ بكشف كامل، ونكتب لك خطة واضحة، وتدفع نقداً بعد الجلسة.'
-    : 'We bring the physiotherapist to your home. A full assessment first, then a clear written plan, and you pay in cash after the session.';
+  const t = lang === 'ar' ? 'نجيب لك دكتور العلاج الطبيعي لحد بيتك. نبدأ بكشف كامل، ونكتب لك خطة واضحة، وتدفع نقداً بعد الجلسة.'
+    : 'We bring a physiotherapy doctor to your home. A full assessment first, then a clear written plan, and you pay in cash after the session.';
   return `<section class="sec say"><div class="wrap"><p class="say-text">${t.split(' ').map(w => `<span>${w}</span>`).join(' ')}</p></div></section>`;
 }
 // Numbers band: only confirmed numbers (pending.mjs STATS). Until the founders confirm them, it shows facts that
