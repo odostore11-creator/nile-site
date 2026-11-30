@@ -623,6 +623,47 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .after-first { margin: 0; font-size: 14px; font-weight: 600; color: var(--teal-2); line-height: 1.5; }
 @media (max-width: 560px) { .price .after-first { grid-area: after; } }
 
+/* ---- Hero (2026-11-28 redo): the headline, and the first visit as an appointment slip you fill in ----
+   No map, no floating card: a paper slip with the real facts of the first visit on top, a tear line, the form below. */
+.hero { background: #fff; }
+.hero-in { grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); gap: 72px; padding: 72px 0 80px; }
+.hero h1 { font-size: clamp(40px, 5.6vw, 74px); line-height: 1.08; letter-spacing: -.015em; max-width: 9.5em; margin-bottom: 20px; }
+.hero .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.8; max-width: 30em; margin: 0 0 22px; }
+.hero-call { margin: 0; color: var(--muted); font-size: 16px; }
+.hero-call a { color: var(--deep); font-weight: 600; text-decoration: underline; text-decoration-color: var(--mint); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.hero-call a:hover { text-decoration-color: var(--teal); }
+/* The map as a big, faint line drawing behind the hero: Egypt's outline, the Nile and the Delta only. */
+.hero { position: relative; overflow: hidden; }
+.hero-in { position: relative; z-index: 1; }
+/* The layer fills the hero and fades out towards the bottom, so the map dissolves instead of being cut at the hero's edge. */
+.hero-bgmap { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--map-o, .16);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
+.hero-bgmap .egypt { position: absolute; width: min(980px, 95vw); top: 50%; left: 50%; transform: translate(-58%, -43%); border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.hero-bgmap :is(.eg-sea-bg, .eg-nb, .eg-dots, .eg-valley, .eg-route, .eg-home, .eg-tag, .eg-pulse, .eg-hub, .eg-north, text, circle) { display: none; }
+.hero-bgmap .eg-land { fill: var(--mint-soft); stroke: var(--teal); stroke-width: 1.4; }
+.hero-bgmap .eg-delta { fill: var(--mint); opacity: .5; }
+.hero-bgmap .eg-lake { fill: var(--mint); stroke: none; opacity: .6; }
+.hero-bgmap .eg-nile { stroke: var(--teal); stroke-width: 4; } .hero-bgmap .eg-nile.thin { stroke-width: 2; }
+@media (max-width: 900px) { .hero-bgmap { --map-o: .13; } .hero-bgmap .egypt { width: 150vw; top: 38%; transform: translate(-50%, -50%); } }
+.slip { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+.slip-head { background: var(--snow); border-radius: 19px 19px 0 0; padding: 22px 24px 20px; }
+.slip-kind { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--teal); font-size: 14px; font-weight: 700; }
+.slip-lotus { width: 22px; height: 22px; } .slip-lotus path { fill: var(--teal); } .slip-lotus path + path { fill: var(--mint); }
+.slip-name { margin: 6px 0 16px; color: var(--deep); font-size: 21px; font-weight: 700; line-height: 1.4; }
+.slip-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin: 0; }
+.slip-facts dt { color: var(--muted); font-size: 13px; }
+.slip-facts dd { margin: 2px 0 0; color: var(--deep); font-size: 16px; font-weight: 600; line-height: 1.45; }
+.slip-tear { position: relative; height: 0; margin: 0 18px; border-top: 2px dashed var(--line); }
+.slip-tear::before, .slip-tear::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line); }
+.slip-tear::before { left: -30px; clip-path: inset(0 0 0 50%); }
+.slip-tear::after { right: -30px; clip-path: inset(0 50% 0 0); }
+.slip .quick { margin: 0; padding: 20px 24px 22px; border: 0; border-radius: 0 0 20px 20px; background: none; box-shadow: none; }
+@media (max-width: 900px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 36px 0 44px; }
+  .hero h1 { font-size: clamp(38px, 10vw, 52px); }
+}
+@media (max-width: 420px) { .slip-head, .slip .quick { padding-inline: 18px; } .slip-tear { margin: 0 12px; } .slip-tear::before { left: -24px; } .slip-tear::after { right: -24px; } }
+
 /* "Who is this for?" (quick form + booking form): two plain choices, same pressed look as the finder. */
 .for-whom { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; }
 .for-whom legend { padding: 0; margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--deep); }
@@ -637,3 +678,212 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* Cloudflare Turnstile widget on the booking form (only when a site key is set) */
 .cf-turnstile { margin: 6px 0 4px; min-height: 65px; }
+
+/* ---- Hero without a form (2026-11-30): headline, the first visit's facts, two actions. The map takes the other half. ---- */
+.hero-in.solo { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); padding: 88px 0 96px; }
+[lang="ar"] .hero h1 { line-height: 1.3; letter-spacing: 0; } /* Arabic needs room for its dots and marks, and never tracking */
+.hero-facts { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--deep); font-size: 15px; font-weight: 500; }
+.hero-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.hero-facts li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); flex: none; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 20px; }
+.hero-cta .btn .ic { width: 20px; height: 20px; }
+.btn:active { transform: scale(.98); }
+@media (max-width: 900px) { .hero-in.solo { padding: 40px 0 48px; } .hero-cta .btn { flex: 1 1 100%; } }
+
+/* The one authored moment: the Nile draws itself north from Aswan to Cairo, then its two Delta branches, then the Delta
+   greens. Once, about two seconds, only for visitors who haven't asked for less motion. Content never waits for it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bgmap .eg-nile { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nile-draw 1.5s cubic-bezier(.16, 1, .3, 1) .15s forwards; }
+  .hero-bgmap .eg-nile.thin { animation-duration: .8s; animation-delay: 1.2s; }
+  .hero-bgmap .eg-delta, .hero-bgmap .eg-lake { opacity: 0; animation: nile-green .9s ease-out 1.5s forwards; }
+}
+@keyframes nile-draw { to { stroke-dashoffset: 0; } }
+@keyframes nile-green { to { opacity: .5; } }
+
+/* "How a visit works": the line between steps draws as each step scrolls into view (browsers without scroll-linked
+   animation simply show the full line). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .visit-steps li:not(:last-child)::before { transform-origin: top; animation: step-line linear both; animation-timeline: view(); animation-range: entry 20% cover 55%; }
+  }
+}
+@keyframes step-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* When the river reaches Cairo, the lotus (the team) appears there: the end of the hero's one sequence. */
+.hero-bgmap .eg-hub { display: inline; }
+.hero-bgmap .eg-hub circle { fill: var(--deep); stroke: #fff; stroke-width: 3; filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bgmap .eg-hub { opacity: 0; transform-box: fill-box; transform-origin: center; animation: hub-in .5s cubic-bezier(.16, 1, .3, 1) 1.35s forwards; }
+}
+@keyframes hub-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+[lang="en"] .hero h1 { max-width: 11.5em; }
+
+/* Phones: the faint map fades out above the buttons (its straight southern border was cutting between them). */
+@media (max-width: 900px) { .hero-bgmap { -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 28%, transparent 52%); mask-image: linear-gradient(to bottom, #000 0%, #000 28%, transparent 52%); } }
+
+/* ---- 2026-11-30 round 2 ---------------------------------------------------------------------------------------------- */
+/* Booking colour: warm sand-gold (the desert on the map) with dark ink text, instead of coral. Ink on it is 5.5:1. */
+:root { --book: #0f7d74; --book-hover: #0b6a62; --book-ink: #ffffff; --book-soft: #e3f6f1; } /* lotus teal (Omar, 2026-11-30); white on it is 4.9:1 */
+.btn.book, .foot .btn.book, .nav .dd-aside .btn, .bookbar .btn.book { color: var(--book-ink); }
+.btn.book:hover { color: var(--book-ink); }
+
+/* Hero over the faded map (full width, as before). The Nile still draws itself once. Two layouts to compare:
+   default = text on the start side; .centered = everything centered over the map. */
+.hero-bgmap { --map-o: .2; }
+.hero-in.solo { grid-template-columns: minmax(0, 680px); }
+.hero.centered .hero-in.solo { justify-content: center; text-align: center; }
+.hero.centered .hero-text { display: grid; justify-items: center; }
+.hero.centered h1, .hero.centered .lead { margin-inline: auto; }
+.hero.centered .hero-facts, .hero.centered .hero-cta { justify-content: center; }
+.hero.centered .hero-bgmap .egypt { left: 50%; transform: translate(-50%, -46%); }
+
+/* ---- 2026-11-30 round 4: Valu-style motion (hero phone lift, a sentence that lights up, a pinned story with rising phones) ---- */
+/* The faded map runs from edge to edge, centered on the Nile behind the text. */
+.hero-bgmap .egypt, .hero.centered .hero-bgmap .egypt { width: max(100vw, 1100px); max-width: none; left: 50%; top: 50%; transform: translate(-50%, -38%); }
+
+/* ---- The phone, drawn in HTML/CSS ---- */
+.phone { position: relative; width: 300px; height: 580px; border-radius: 44px; background: #fff; border: 10px solid #12303a; overflow: hidden;
+  box-shadow: 0 2px 4px rgba(11, 79, 92, .08), 0 30px 60px rgba(11, 79, 92, .22); }
+.ph-notch { position: absolute; top: 8px; left: 50%; width: 92px; height: 22px; margin-left: -46px; border-radius: 12px; background: #12303a; z-index: 2; }
+.ph-top { display: flex; align-items: center; gap: 8px; padding: 42px 18px 12px; border-bottom: 1px solid var(--line); color: var(--deep); font-weight: 600; font-size: 15px; background: var(--snow); }
+.ph-lotus { width: 26px; height: 26px; } .ph-lotus path { fill: var(--teal); } .ph-lotus path + path { fill: var(--mint); }
+.ph-screen { position: absolute; inset: 92px 0 0; padding: 18px 16px; text-align: start; }
+.ph-small { color: var(--muted); font-size: 13px; margin: 0; }
+.ph-day { text-align: center; color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.ph-chat .b { max-width: 82%; padding: 10px 12px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; margin: 0 0 10px; }
+.ph-chat .me { background: #dcf3e9; color: var(--ink); margin-inline-start: auto; border-end-end-radius: 4px; }
+.ph-chat .us { background: var(--snow); border: 1px solid var(--line); color: var(--ink); border-end-start-radius: 4px; }
+.ph-call { display: grid; justify-items: center; text-align: center; gap: 8px; padding-top: 34px; }
+.ph-call b { font-size: 22px; color: var(--deep); }
+.ph-avatar { width: 92px; height: 92px; border-radius: 50%; background: var(--mint-soft); display: grid; place-items: center; margin: 10px 0 6px; }
+.ph-avatar .ph-lotus { width: 52px; height: 52px; }
+.ph-call-btns { display: flex; gap: 36px; margin-top: 70px; }
+.ph-call-btns span { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 600; }
+.ph-call-btns .no { background: #c24a3b; } .ph-call-btns .yes { background: #1f8f5a; }
+.ph-card { background: var(--snow); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.ph-card > b { display: block; color: var(--deep); font-size: 17px; margin-bottom: 10px; }
+.ph-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ph-card li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink); }
+.ph-card p { margin: 6px 0 0; font-size: 14.5px; color: var(--ink); }
+.ph-goal { font-weight: 600; color: var(--deep) !important; }
+.ph-bar { height: 8px; border-radius: 4px; background: #e3efeb; margin: 10px 0 8px; overflow: hidden; } .ph-bar i { display: block; height: 100%; width: 25%; background: var(--teal); border-radius: 4px; }
+.ph-tick { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--teal); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ph-tick path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ph-paid { display: grid; justify-items: center; text-align: center; padding-top: 60px; gap: 6px; }
+.ph-paid .ph-tick { width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: var(--mint-soft); stroke-width: 2.2; }
+.ph-paid b { color: var(--deep); font-size: 19px; margin-top: 8px; }
+.ph-amount { font-size: 34px; font-weight: 600; color: var(--deep); margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The phone in front plays its small moment: messages arrive, ticks draw one by one, the plan's bar fills, the call rings. */
+  .js .story .ph-tick path { stroke-dashoffset: 1; transition: stroke-dashoffset .5s ease calc(.25s + var(--i, 0) * .22s); }
+  .js .story .phone.on .ph-tick path { stroke-dashoffset: 0; }
+  .js .story .ph-bar i { width: 0; transition: width .9s cubic-bezier(.16, 1, .3, 1) .3s; }
+  .js .story .phone.on .ph-bar i { width: 25%; }
+  .js .story .ph-chat .b { opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .4s cubic-bezier(.16, 1, .3, 1); }
+  .js .story .ph-chat .us { transition-delay: .6s; }
+  .js .story .phone.on .ph-chat .b { opacity: 1; transform: none; }
+  .story .phone.on .ph-avatar { animation: ring 1.6s ease-in-out .3s 2; }
+}
+@keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(92, 201, 181, .5); } 50% { box-shadow: 0 0 0 14px rgba(92, 201, 181, 0); } }
+
+/* ---- Hero: a deep-teal panel; the phone rises out of its bottom edge, the first visit's facts float around it ---- */
+.hero.lift { background: #fff; padding: 12px 12px 0; overflow: visible; }
+.hero-panel { position: relative; overflow: hidden; isolation: isolate; border-radius: 32px;
+  background: radial-gradient(110% 80% at 50% 0%, #137480 0%, var(--deep) 52%, #073842 100%); }
+.hero-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35; mix-blend-mode: soft-light; /* grain */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero.lift .hero-bgmap { --map-o: .28; }
+.hero.lift .hero-bgmap .eg-land { fill: rgba(255, 255, 255, .03); stroke: var(--mint); stroke-width: 1.2; }
+.hero.lift .hero-bgmap .eg-nile { stroke: var(--mint); }
+.hero.lift .hero-bgmap :is(.eg-delta, .eg-lake) { fill: var(--mint); }
+.hero.lift .hero-bgmap .eg-hub circle { fill: var(--mint); stroke: var(--deep); }
+.hero.lift .hero-in.solo { grid-template-columns: minmax(0, 760px); justify-content: center; text-align: center; padding: 76px 0 8px; }
+.hero.lift .hero-text { display: grid; justify-items: center; }
+.hero.lift h1 { color: #fff; margin-inline: auto; }
+.hero.lift .mark { color: var(--mint); }
+.hero.lift .lead { color: #cde8e2; margin-inline: auto; }
+.hero.lift .hero-facts { justify-content: center; color: #e6f5f1; }
+.hero.lift .hero-cta { justify-content: center; }
+.hero.lift .btn.book { background: #fff; border-color: #fff; color: var(--deep); } /* the booking button, light on the dark panel */
+.hero.lift .btn.book:hover { background: var(--mint-soft); border-color: var(--mint-soft); color: var(--deep); }
+.hero.lift .btn.book .ic { color: var(--teal); }
+.hero.lift .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .4); } .hero.lift .btn.ghost:hover { background: rgba(255, 255, 255, .1); border-color: #fff; }
+.hero.lift .hero-call { color: #a9cdc5; } .hero.lift .hero-call a { color: #fff; }
+.hero-stage { position: relative; height: 330px; }
+.hero-rise { position: absolute; top: 28px; left: 50%; width: 300px; margin-left: -150px; }
+.hero-phone { transform: translateY(var(--lift, 0px)) rotate(-3deg); will-change: transform; }
+[dir="rtl"] .hero-phone { transform: translateY(var(--lift, 0px)) rotate(3deg); }
+.hero-chip { position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: #fff; color: var(--deep);
+  font-weight: 600; font-size: 15px; white-space: nowrap; box-shadow: 0 18px 40px rgba(4, 30, 36, .35); transform: translateY(var(--py, 0px)); }
+.hero-chip .ph-tick { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--mint-soft); }
+.hero-chip.c1 { right: calc(50% + 190px); top: 40px; } .hero-chip.c2 { left: calc(50% + 190px); top: 70px; }
+.hero-chip.c3 { right: calc(50% + 230px); top: 150px; } .hero-chip.c4 { left: calc(50% + 220px); top: 180px; }
+@media (min-width: 901px) { .hero.lift .hero-facts { display: none; } } /* on wide screens the facts are the floating cards */
+@media (max-width: 900px) {
+  .hero.lift { padding: 8px 8px 0; } .hero-panel { border-radius: 24px; }
+  .hero.lift .hero-in.solo { padding: 44px 0 4px; }
+  .hero-chip { display: none; }
+  .hero-stage { height: 250px; }
+  .hero-rise { top: 22px; transform: scale(.78); transform-origin: top center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: rise 1.1s cubic-bezier(.16, 1, .3, 1) .2s both; }
+  .hero-chip { animation: chip-in .7s cubic-bezier(.16, 1, .3, 1) both; } /* the cards arrive once, then only move with the scroll */
+  .hero-chip.c1 { animation-delay: .7s; } .hero-chip.c2 { animation-delay: .85s; } .hero-chip.c3 { animation-delay: 1s; } .hero-chip.c4 { animation-delay: 1.15s; }
+  .hero-phone .ph-chat .b { animation: bubble .45s cubic-bezier(.16, 1, .3, 1) both 1.2s; } .hero-phone .ph-chat .us { animation-delay: 2s; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) { .hero-rise { animation-name: rise-sm; } }
+@keyframes rise { from { transform: translateY(260px); } to { transform: none; } }
+@keyframes rise-sm { from { transform: translateY(220px) scale(.78); } to { transform: scale(.78); } }
+@keyframes chip-in { from { opacity: 0; scale: .9; } to { opacity: 1; scale: 1; } }
+@keyframes bubble { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---- A sentence that lights up word by word as it scrolls past ---- */
+.say { padding: 96px 0 80px; }
+.say-text { margin: 0 auto; max-width: 20em; text-align: center; color: var(--deep); font-size: clamp(26px, 3.6vw, 46px); font-weight: 600; line-height: 1.45; }
+[lang="ar"] .say-text { line-height: 1.7; }
+.js .say-text span { color: #c3d7d3; transition: color .25s ease; } .js .say-text span.lit { color: var(--deep); }
+@media (max-width: 900px) { .say { padding: 56px 0 44px; } }
+
+/* ---- "Your first visit, step by step": a pinned panel; the steps light up, phones rise from its bottom edge ---- */
+.how-sec { padding: 8px 0; }
+.story-card { position: relative; overflow: clip; isolation: isolate; border-radius: 32px; padding: 40px 44px;
+  background: radial-gradient(circle at 1px 1px, rgba(11, 79, 92, .09) 1px, transparent 1.4px) 0 0 / 18px 18px, linear-gradient(160deg, #f3faf7 0%, #eaf5f1 55%, #f6f2e8 100%); }
+.story-card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .3 0 0 0 0 .35 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.story-text h2 { margin: 0 0 22px; }
+.story-steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+.story-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 16px; border-radius: 20px; }
+.story-steps .how-ic { width: 44px; height: 44px; margin: 0; }
+.st-n { display: block; color: var(--teal); font-size: 13px; font-weight: 600; }
+.story-steps b { display: block; color: var(--deep); font-size: 19px; font-weight: 600; line-height: 1.4; margin: 2px 0 4px; }
+.story-steps li span:not(.how-ic) { display: block; color: var(--muted); font-size: 16px; line-height: 1.65; }
+.story-phones { display: none; }
+.ic.draw :is(path, circle, rect, polyline, line) { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/* Pinned (site.js adds .pin when the screen is tall enough): the section is tall, the panel stays in view while it scrolls. */
+.story.pin { height: calc(var(--n) * 60vh + 100vh); }
+.story.pin .story-card { position: sticky; top: 84px; height: calc(100vh - 100px); max-height: 780px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding-bottom: 0; }
+.story.pin .story-text { align-self: center; padding-bottom: 40px; }
+.story.pin .st-n { display: none; } .story.pin .story-text h2 { margin-bottom: 16px; } .story.pin .story-steps { gap: 8px; margin-bottom: 16px; }
+.story.pin .story-steps li { padding: 12px 16px; } .story.pin .story-steps b { margin-top: 0; }
+.story.pin .story-steps li { background: rgba(255, 255, 255, .45); opacity: .5; transition: opacity .35s ease, background .35s ease, box-shadow .35s ease; }
+.story.pin .story-steps li.on { opacity: 1; background: #fff; box-shadow: 0 1px 2px rgba(11, 79, 92, .06), 0 10px 26px rgba(11, 79, 92, .08); }
+.story.pin .story-steps li.on .how-ic { background: var(--deep); color: var(--mint); }
+.story.pin .story-phones { display: block; position: relative; overflow-x: visible; overflow-y: clip; } /* a phone leaves through the top of its own area, never over the text */
+.story.pin .story-phones .phone { position: absolute; bottom: 0; left: 50%; margin-left: -150px; transition: transform .3s cubic-bezier(.2, .8, .3, 1), opacity .3s ease; will-change: transform; }
+@media (max-width: 999px) {
+  .story-card { padding: 28px 20px; border-radius: 24px; }
+  .story.pin { height: calc(var(--n) * 55vh + 100vh); }
+  .story.pin .story-card { top: 72px; height: calc(100svh - 84px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  .story.pin .story-text { align-self: start; padding: 0; }
+  .story.pin .story-text h2 { font-size: 24px; margin-bottom: 12px; }
+  .story.pin .story-steps { gap: 6px; margin: 0; }
+  .story.pin .story-steps li { padding: 8px 12px; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .story.pin .story-steps .how-ic { width: 34px; height: 34px; border-radius: 10px; } .story.pin .story-steps .how-ic .ic { width: 18px; height: 18px; }
+  .story.pin .story-steps b { font-size: 16px; margin: 0; }
+  .story.pin .st-n, .story.pin .story-steps li:not(.on) span:not(.how-ic) { display: none; }
+  .story.pin .story-steps li span:not(.how-ic) { font-size: 14px; line-height: 1.5; }
+  .story.pin .how-wa { display: none; }
+  .story.pin .story-phones .phone { scale: .72; transform-origin: bottom center; }
+}

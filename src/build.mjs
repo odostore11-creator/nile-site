@@ -4,6 +4,7 @@
 //   NT_STAGING=1 node src/build.mjs -> staging (noindex on every page)
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { SITE, CONTACT, GA, SERVICES, SPECIALTIES, TESTIMONIAL, GOVERNORATES, NECK } from './content.mjs';
 import { FOUNDERS, FAQ, SPEC_PAGES, ARTICLES } from './content2.mjs';
 import { TURNSTILE_SITEKEY, CF_ANALYTICS_TOKEN } from './services.mjs'; // public keys: empty = off
@@ -107,7 +108,7 @@ function egyptArt(lang) {
   <path class="eg-land" d="${GEO.egypt}"/><path class="eg-dots" d="${GEO.egypt}"/>
   <g clip-path="url(#egClip)"><path class="eg-valley" d="${smooth(NILE)}"/><path class="eg-delta" d="${poly(DELTA)}"/></g>
   <path class="eg-lake" d="${poly(NASSER)}"/>
-  <path class="eg-nile" d="${smooth(NILE)}"/><path class="eg-nile thin" d="${smooth(ROSETTA)}"/><path class="eg-nile thin" d="${smooth(DAMIETTA)}"/>
+  <path class="eg-nile" pathLength="1" d="${smooth(NILE)}"/><path class="eg-nile thin" pathLength="1" d="${smooth(ROSETTA)}"/><path class="eg-nile thin" pathLength="1" d="${smooth(DAMIETTA)}"/>
   ${label([32.25, 28.4], ar ? 'البحر المتوسط' : 'Mediterranean Sea')}${label([24.6, 36.05], ar ? 'البحر الأحمر' : 'Red Sea')}
   ${homes.map(h => `<path class="eg-route" d="M${cx} ${cy} Q${(cx + h.x) / 2 + (h.y > cy ? 34 : 0)} ${Math.min(cy, h.y) - 26} ${h.x} ${h.y}" style="animation-delay:${h.i * .35}s"/>
     <g class="eg-home" transform="translate(${h.x - 11} ${h.y - 11})" style="animation-delay:${.4 + h.i * .35}s"><circle cx="11" cy="11" r="14"/><path d="M4.5 11.5 11 6l6.5 5.5M6.5 11v6h9v-6"/></g>`).join('')}
@@ -245,16 +246,21 @@ ${booking ? '' : `<nav class="bookbar" aria-label="${t.book}"><a class="btn book
 }
 
 // ---------- structured data ----------
+// Where the doctors really go (Greater Cairo = Cairo, Giza, Qalyubia; plus Sharqia) and the hours from the founders'
+// team sheet. Google uses these for local results ("physiotherapy at home near me"), so they must match reality.
+const AREA_SERVED = ['Cairo Governorate', 'Giza Governorate', 'Qalyubia Governorate', 'Sharqia Governorate'].map(name => ({ '@type': 'AdministrativeArea', name }));
+const HOURS = [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '10:00', closes: '22:00' }];
 function orgLd(lang) {
   return { '@context': 'https://schema.org', '@type': ['MedicalBusiness', 'Physiotherapy'], '@id': SITE + '/#org', name: 'Nile Therapy',
     alternateName: ['شركة النيل للعلاج الطبيعي', 'نايل ثيرابي', 'Nile Therapy Egypt'], url: SITE + (lang === 'ar' ? '/' : '/en'),
     logo: SITE + '/assets/logo/app-icon-filled.png', image: SITE + '/assets/og.png', telephone: CONTACT.phone, email: CONTACT.email,
-    areaServed: { '@type': 'Country', name: 'Egypt' }, medicalSpecialty: 'Physiotherapy', priceRange: 'EGP 500–800',
+    areaServed: AREA_SERVED, openingHoursSpecification: HOURS, address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+    medicalSpecialty: 'Physiotherapy', priceRange: 'EGP 500–800',
     founder: FOUNDERS.map(f => ({ '@type': 'Person', name: f.en.name, alternateName: f.ar.name, jobTitle: f.en.role, description: f.en.spec })),
     sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.tiktok] };
 }
 const serviceLd = (s, lang) => ({ '@context': 'https://schema.org', '@type': 'Service', name: s[lang].name, description: s[lang].lead, serviceType: 'Physiotherapy',
-  provider: { '@id': SITE + '/#org' }, areaServed: { '@type': 'Country', name: 'Egypt' }, url: SITE + s.path,
+  provider: { '@id': SITE + '/#org' }, areaServed: AREA_SERVED, url: SITE + s.path,
   offers: { '@type': 'Offer', price: s.price, priceCurrency: 'EGP', availability: 'https://schema.org/InStock' } });
 const articleLd = (title, lead, url, lang, date, img) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: lead, inLanguage: lang,
   datePublished: date, dateModified: '2026-11-23', image: `${SITE}/assets/img/${img}.webp`, mainEntityOfPage: SITE + url,
@@ -275,27 +281,35 @@ const forWhom = (lang, id) => {
 const govOptions = lang => GOVERNORATES.map(([e, a]) => `<option value="${e}">${lang === 'ar' ? a : e}</option>`).join('');
 
 function hero(p, lang) {
-  const { t, ar, book, r } = L(p, lang);
-  return `<section class="hero"><div class="wrap hero-in">
+  const { ar, book, r } = L(p, lang);
+  // A deep-teal panel with the faded map in it (2026-11-30, round 4). The headline and two actions sit in the middle; a phone
+  // rises out of the panel's bottom edge showing the first WhatsApp message, and the four facts of the first visit float
+  // around it. Scrolling lifts the phone further (site.js). On phones the facts are a plain line instead of floating cards.
+  const facts = ar ? [`كشف كامل حوالي ${SERVICES[0].minutes} دقيقة`, 'في بيتك', 'الدفع نقداً بعد الجلسة', 'بإشراف أخصائي من المؤسسين']
+    : [`A full assessment, about ${SERVICES[0].minutes} min`, 'At your home', 'Pay cash after the session', 'Overseen by a specialist founder'];
+  const kit = phoneKit(lang);
+  return `<section class="hero lift"><div class="hero-panel"><div class="hero-bgmap" aria-hidden="true">${egyptArt(lang)}</div><div class="wrap hero-in solo">
   <div class="hero-text">
     <h1>${ar ? `علاجك يوصلك <span class="mark">لحد بيتك</span>` : `Physiotherapy that comes <span class="mark">to your home</span>`}</h1>
     <p class="lead">${ar ? `نبدأ بكشف كامل في البيت لمدة ${SERVICES[0].minutes} دقيقة، ثم خطة علاج طبيعي يشرف عليها أخصائي من مؤسسي Nile&nbsp;Therapy، لك أو لحد من عيلتك.` : `We start with a full ${SERVICES[0].minutes}-minute assessment at home, then a physiotherapy plan overseen by one of Nile Therapy's specialist founders, for you or someone in your family.`}</p>
-    <form class="quick card" id="quick" data-book="${r(book)}" data-lang="${lang}" novalidate>
-      <p class="quick-title">${ar ? 'احجز في أقل من دقيقة' : 'Book in under a minute'}</p>
-      ${forWhom(lang, 'q')}
-      <div class="quick-fields">
-        <label class="qf"><span class="qf-l" data-self="${ar ? 'الاسم' : 'Name'}" data-family="${ar ? 'اسم المريض' : "Patient's name"}">${ar ? 'الاسم' : 'Name'}</span><input type="text" name="name" autocomplete="name" dir="auto" maxlength="120" required aria-describedby="qe-name"><small class="qf-err" id="qe-name" hidden></small></label>
-        <label class="qf"><span class="qf-l" data-self="${ar ? 'رقم الموبايل' : 'Mobile number'}" data-family="${ar ? 'رقم موبايلك للتواصل' : 'Your mobile number'}">${ar ? 'رقم الموبايل' : 'Mobile number'}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01x xxxx xxxx" dir="ltr" maxlength="20" required aria-describedby="qe-phone"><small class="qf-err" id="qe-phone" hidden></small></label>
-        <label class="qf"><span class="qf-l">${ar ? 'المحافظة' : 'Governorate'}</span><select name="governorate" required aria-describedby="qe-governorate"><option value="">${ar ? 'اختر المحافظة' : 'Choose…'}</option>${govOptions(lang)}</select><small class="qf-err" id="qe-governorate" hidden></small></label>
-        <button class="btn book" type="submit" data-track="book:hero-form">${ar ? 'أكمل الحجز' : 'Continue booking'} ${icon('arrow', 'flip')}</button>
-      </div>
-      <p class="sr" id="q-status" role="status" aria-live="polite"></p>
-      <p class="quick-note">${ar ? 'الخطوة التالية: العنوان والموعد المناسب، ثم نتصل بك للتأكيد.' : 'Next: your address and a good day, then we call you to confirm.'}</p>
-    </form>
-    <ul class="ticks"><li>${icon('shield')}${ar ? 'أطباء مرخّصون' : 'Licensed physiotherapists'}</li><li>${icon('home')}${ar ? 'في منزلك' : 'At your home'}</li><li>${icon('cash')}${t.payNote}</li></ul>
+    <ul class="hero-facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>
+    <div class="hero-cta">
+      <a class="btn book lg" href="${r(book)}" data-track="book:hero">${icon('cal')}${ar ? 'احجز زيارة منزلية' : 'Book a home visit'}</a>
+      <a class="btn ghost lg" href="${WA(lang)}" rel="noopener" target="_blank" data-track="wa:hero">${icon('wa')}${ar ? 'كلّمنا على واتساب' : 'Message us on WhatsApp'}</a>
+    </div>
+    <p class="hero-call">${ar ? 'أو اتصل بنا:' : 'Or call us:'} <a href="tel:${CONTACT.phone}" dir="ltr" data-track="call:hero">${CONTACT.phoneShow}</a></p>
+  </div></div>
+  <div class="hero-stage" aria-hidden="true">
+    ${facts.map((f, k) => `<span class="hero-chip c${k + 1}">${kit.tick}${f}</span>`).join('')}
+    <div class="hero-rise">${kit.phone(0, 'hero-phone on')}</div>
   </div>
-  <div class="hero-art">${egyptArt(lang)}</div>
 </div></section>`;
+}
+// One sentence, big, whose words light up one by one as it scrolls through the screen (site.js). Without JS it is simply dark.
+function statement(lang) {
+  const t = lang === 'ar' ? 'نجيب لك أخصائي العلاج الطبيعي لحد بيتك. نبدأ بكشف كامل، ونكتب لك خطة واضحة، وتدفع نقداً بعد الجلسة.'
+    : 'We bring the physiotherapist to your home. A full assessment first, then a clear written plan, and you pay in cash after the session.';
+  return `<section class="sec say"><div class="wrap"><p class="say-text">${t.split(' ').map(w => `<span>${w}</span>`).join(' ')}</p></div></section>`;
 }
 // Numbers band: only confirmed numbers (pending.mjs STATS). Until the founders confirm them, it shows facts that
 // are already true on the site (specialties, first-visit length, session price, the three founders).
@@ -422,21 +436,58 @@ function specialtyList(p, lang) {
     <span class="spec-ic">${icon(s.icon)}</span><span class="spec-tx"><b>${sp[0]}</b><span>${sp[1].split(/[.،]/)[0]}.</span></span>${icon('arrow', 'go flip')}</a></li>`; }).join('')}</ul>
 </div></section>`;
 }
+// Icons that draw themselves: the same line icons, with every stroke given pathLength=1 so CSS can draw it.
+const drawIcon = n => icon(n, 'draw').replace(/<(path|circle|rect|polyline|line)\b/g, '<$1 pathLength="1"');
+// The phone drawn in HTML/CSS (no image): its five screens show what really happens on a first visit.
+function phoneKit(lang) {
+  const ar = lang === 'ar', first = SERVICES[0];
+  const lotus = `<svg class="ph-lotus" viewBox="0 0 100 100" aria-hidden="true">${LOTUS}</svg>`;
+  const tick = '<svg class="ph-tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const T = ar ? {
+    chatMe: 'أهلاً، عايز أحجز كشف منزلي لوالدي في مدينة نصر', chatUs: 'أهلاً بيك. نتصل بحضرتك خلال دقائق نحدد الموعد', today: 'اليوم',
+    calling: 'مكالمة واردة', answer: 'رد', later: 'لاحقاً',
+    check: ['التاريخ المرضي والتقارير', 'الحركة', 'القوة', 'مدى المفاصل', 'الألم'], checkT: 'الكشف المنزلي',
+    plan: 'خطة العلاج', goal: 'الهدف: المشي بدون ألم', sess: '8 جلسات · مرتين في الأسبوع', ex: 'تمارين منزلية يومية', by: 'يشرف عليها أخصائي من المؤسسين',
+    paid: 'تم الدفع نقداً', paidSub: 'بعد الجلسة · في البيت', cur: 'ج.م',
+  } : {
+    chatMe: 'Hi, I\'d like a home assessment for my father in Nasr City', chatUs: 'Hello! We\'ll call you in a few minutes to set the time', today: 'Today',
+    calling: 'Incoming call', answer: 'Answer', later: 'Later',
+    check: ['History and reports', 'Movement', 'Strength', 'Joint range', 'Pain'], checkT: 'Home assessment',
+    plan: 'Treatment plan', goal: 'Goal: walking without pain', sess: '8 sessions · twice a week', ex: 'Daily home exercises', by: 'Overseen by a specialist founder',
+    paid: 'Paid in cash', paidSub: 'After the session · at home', cur: 'EGP',
+  };
+  const screens = [
+    `<div class="ph-chat"><p class="ph-day">${T.today}</p><p class="b me">${T.chatMe}</p><p class="b us">${T.chatUs}</p></div>`,
+    `<div class="ph-call"><p class="ph-small">${T.calling}</p><span class="ph-avatar">${lotus}</span><b>Nile Therapy</b><p class="ph-small" dir="ltr">${CONTACT.phoneShow}</p>
+      <div class="ph-call-btns"><span class="no">${T.later}</span><span class="yes">${T.answer}</span></div></div>`,
+    `<div class="ph-card"><b>${T.checkT}</b><ul>${T.check.map((c, i) => `<li style="--i:${i}">${tick}<span>${c}</span></li>`).join('')}</ul></div>`,
+    `<div class="ph-card"><b>${T.plan}</b><p class="ph-goal">${T.goal}</p><div class="ph-bar"><i></i></div><p>${T.sess}</p><p>${T.ex}</p><p class="ph-small">${T.by}</p></div>`,
+    `<div class="ph-paid">${tick}<b>${T.paid}</b><p class="ph-amount"><bdi dir="ltr">${first.price}</bdi> ${T.cur}</p><p class="ph-small">${T.paidSub}</p></div>`,
+  ];
+  const phone = (i, cls = '') => `<div class="phone ${cls}" data-screen="${i}"><div class="ph-notch"></div><div class="ph-top">${lotus}<span>Nile Therapy</span></div><div class="ph-screen">${screens[i]}</div></div>`;
+  return { tick, phone, count: screens.length };
+}
 function timeline(lang) {
   const ar = lang === 'ar';
   const first = SERVICES[0];
-  // Booking and the first visit as one path: the full assessment and the founder-reviewed plan are the method, so they
-  // sit in the middle of the strip (marked .key) between "book" and "pay after".
+  // Booking and the first visit as one story (Valu-style, 2026-11-30): a rounded panel stays in view while you scroll; the
+  // step being read lights up on one side, and on the other a phone for that step rises out of the panel's bottom edge while
+  // the previous one leaves through the top (site.js). Short screens and no-JS get the plain list.
   const s = ar ? [['cal', 'احجز', 'نموذج قصير أو رسالة واتساب.'], ['phone', 'نتصل بك', 'نؤكد الموعد ونفهم الحالة.'],
-      ['pulse', 'كشف كامل في البيت', `حوالي ${first.minutes} دقيقة: التاريخ المرضي والتقارير، ثم الحركة والقوة ومدى المفاصل والألم.`, 1],
-      ['target', 'خطة علاج مكتوبة', 'أهداف واضحة وعدد الجلسات وتمارين منزلية، يشرف عليها أخصائي من المؤسسين.', 1], ['cash', 'ادفع بعد الجلسة', 'نقداً، بدون أي دفع أونلاين.']]
+      ['pulse', 'كشف كامل في البيت', `حوالي ${first.minutes} دقيقة: التاريخ المرضي والتقارير، ثم الحركة والقوة ومدى المفاصل والألم.`],
+      ['target', 'خطة علاج مكتوبة', 'أهداف واضحة وعدد الجلسات وتمارين منزلية، يشرف عليها أخصائي من المؤسسين.'], ['cash', 'ادفع بعد الجلسة', 'نقداً، بدون أي دفع أونلاين.']]
     : [['cal', 'Book', 'A short form or a WhatsApp message.'], ['phone', 'We call you', 'We confirm the time and understand the case.'],
-      ['pulse', 'A full assessment at home', `About ${first.minutes} minutes: history and reports, then movement, strength, joint range and pain.`, 1],
-      ['target', 'A written plan', 'Clear goals, the number of sessions and home exercises, overseen by a specialist founder.', 1], ['cash', 'Pay after the session', 'Cash, nothing online.']];
-  return `<section class="sec how-sec"><div class="wrap"><div class="how">
-  <div class="how-head"><div><h2>${ar ? 'زيارتك الأولى، خطوة بخطوة' : 'Your first visit, step by step'}</h2></div>
-    <a class="how-wa" href="${WA(lang)}" rel="noopener" target="_blank" data-track="whatsapp:how">${icon('wa')}${ar ? 'أو ابعتلنا على واتساب' : 'Or message us on WhatsApp'}</a></div>
-  <ol class="how-flow">${s.map(([ic, h, d, key]) => `<li${key ? ' class="key"' : ''}><span class="how-ic">${icon(ic)}</span><b>${h}</b><span>${d}</span></li>`).join('')}</ol></div></div></section>`;
+      ['pulse', 'A full assessment at home', `About ${first.minutes} minutes: history and reports, then movement, strength, joint range and pain.`],
+      ['target', 'A written plan', 'Clear goals, the number of sessions and home exercises, overseen by a specialist founder.'], ['cash', 'Pay after the session', 'Cash, nothing online.']];
+  const kit = phoneKit(lang);
+  return `<section class="sec how-sec"><div class="wrap"><div class="story" data-active="0" style="--n:${s.length}"><div class="story-card how">
+  <div class="story-text">
+    <h2>${ar ? 'زيارتك الأولى، خطوة بخطوة' : 'Your first visit, step by step'}</h2>
+    <ol class="story-steps">${s.map(([ic, h, d], i) => `<li data-step="${i}"><span class="how-ic">${drawIcon(ic)}</span><div><small class="st-n">${ar ? `الخطوة ${i + 1} من ${s.length}` : `Step ${i + 1} of ${s.length}`}</small><b>${h}</b><span>${d}</span></div></li>`).join('')}</ol>
+    <a class="how-wa" href="${WA(lang)}" rel="noopener" target="_blank" data-track="whatsapp:how">${icon('wa')}${ar ? 'أو ابعتلنا على واتساب' : 'Or message us on WhatsApp'}</a>
+  </div>
+  <div class="story-phones" aria-hidden="true">${s.map((_, i) => kit.phone(i)).join('')}</div>
+  </div></div></div></section>`;
 }
 function priceStrip(p, lang, { heading = true, home = false } = {}) {
   const { t, ar, book, r } = L(p, lang);
@@ -590,7 +641,7 @@ const enArticleList = [{ path: NECK_EN, img: 'neck-exam', tag: 'Medical article'
   { path: HOMECARE_EN, img: 'home-visit', tag: 'Home care', title: 'Physiotherapy at Home: What to Expect From Your First Visit', lead: 'How a home physiotherapy visit works, who it helps, and how to get ready for it.' }];
 
 const statsConfirmed = () => !!STATS && ['partners', 'cities', 'patients', 'rating'].filter(k => STATS[k] != null).length >= 2;
-const homeBody = lang => p => hero(p, lang) + (statsConfirmed() ? stats(lang) : '') + finder(p, lang) + founders(lang, true, { feature: true, p }) + timeline(lang) + priceStrip(p, lang, { home: true }) + visits(lang) + reviews(lang) + faq(lang)
+const homeBody = lang => p => hero(p, lang) + statement(lang) + (statsConfirmed() ? stats(lang) : '') + finder(p, lang) + founders(lang, true, { feature: true, p }) + timeline(lang) + priceStrip(p, lang, { home: true }) + visits(lang) + reviews(lang) + faq(lang)
   + `<section class="sec"><div class="wrap"><div class="sec-head split-head"><h2>${lang === 'ar' ? 'من مقالاتنا' : 'From our articles'}</h2><a class="more" href="${rel(p, lang === 'ar' ? '/almqalat' : '/en/resources')}">${lang === 'ar' ? 'كل المقالات' : 'All articles'} ${icon('arrow', 'flip')}</a></div>${articleCards(p, lang, (lang === 'ar' ? arArticleList : enArticleList).filter(x => x.img !== SPEC_PAGES.find(s => s.key === FINDER[0].key).img).slice(0, 3)).replace('class="posts"', 'class="posts feature"')}</div></section>`
   + ctaBand(p, lang);
 add({ path: '/', lang: 'ar', pair: '/en', title: 'Nile Therapy | العلاج الطبيعي في المنزل - شركة النيل للعلاج الطبيعي', ld: [faqLd('ar')],
@@ -700,7 +751,8 @@ const nf = page({ path: '/404', lang: 'ar', title: 'الصفحة غير موجو
 fs.writeFileSync(path.join(DIST, '404.html'), nf);
 // robots + sitemap
 fs.writeFileSync(path.join(DIST, 'robots.txt'), STAGING ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nDisallow:\n\nSitemap: ${SITE}/sitemap.xml\n`);
-const today = new Date().toISOString().slice(0, 10);
+let today = new Date().toISOString().slice(0, 10);
+try { const d = execSync('git log -1 --format=%cs -- src', { cwd: ROOT }).toString().trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) today = d; } catch { /* no git: build day */ }
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${P.map(pg => `<url><loc>${SITE}${pg.path}</loc>${pg.pair ? `<xhtml:link rel="alternate" hreflang="${pg.lang}" href="${SITE}${pg.path}"/><xhtml:link rel="alternate" hreflang="${pg.lang === 'ar' ? 'en' : 'ar'}" href="${SITE}${pg.pair}"/>` : ''}<lastmod>${today}</lastmod><priority>${pg.path === '/' || pg.path === '/en' ? '1.0' : '0.6'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
 console.log(`built ${P.length} pages${STAGING ? ' (STAGING: noindex)' : ''}`);

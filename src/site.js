@@ -237,3 +237,91 @@
     sending = false; btn.disabled = false; btn.textContent = btnText;
   });
 })();
+
+// Numbers band: each figure counts up once when it comes into view (about 0.9 s). The real number is in the page from the
+// start, so nothing is lost if this doesn't run; visitors who asked for less motion just see the number.
+(() => {
+  const nums = [...document.querySelectorAll('.stats-in b bdi')].filter(el => /^\d+$/.test(el.textContent.trim().replace(/\+$/, '')));
+  if (!nums.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const run = el => {
+    const text = el.textContent.trim(), plus = text.endsWith('+') ? '+' : '', end = parseInt(text, 10), t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 900), eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * eased) + plus;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { threshold: .6 });
+  nums.forEach(el => io.observe(el));
+})();
+
+// Scroll motion (2026-11-30, in the spirit of Valu's site). Everything here only adds to a page that already reads fine.
+//  - Hero: the phone keeps lifting and the fact cards drift up at different speeds as the page scrolls.
+//  - The big sentence: its words light up one by one as it passes through the screen.
+//  - "Your first visit": the panel stays in view (CSS sticky) while its section scrolls; the step being read lights up and
+//    the phones move along a path: the next one peeks in at the bottom corner, the current one stands in front, the previous
+//    one leaves through the top. Visitors who asked for less motion get the same story with the phones swapping in place.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rtl = document.documentElement.dir === 'rtl';
+  document.documentElement.classList.add('js');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const jobs = [];
+
+  const hero = document.querySelector('.hero.lift');
+  if (hero && !reduced) {
+    const ph = hero.querySelector('.hero-phone'), chips = [...hero.querySelectorAll('.hero-chip')];
+    jobs.push(() => {
+      const y = Math.min(scrollY, innerHeight);
+      ph?.style.setProperty('--lift', `${(-Math.min(y * 0.16, 30)).toFixed(1)}px`); // a small lift: it must not reach the text above
+      chips.forEach((c, i) => c.style.setProperty('--py', `${(-y * (0.1 + 0.05 * i)).toFixed(1)}px`));
+    });
+  }
+
+  const say = document.querySelector('.say-text');
+  if (say) {
+    const words = [...say.children];
+    if (reduced) words.forEach(w => w.classList.add('lit'));
+    else jobs.push(() => {
+      const r = say.getBoundingClientRect();
+      const p = clamp((innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.4));
+      const n = Math.round(p * words.length * 1.15);
+      words.forEach((w, i) => w.classList.toggle('lit', i < n));
+    });
+  }
+
+  const story = document.querySelector('.story');
+  if (story) {
+    const steps = [...story.querySelectorAll('.story-steps li')], phones = [...story.querySelectorAll('.story-phones .phone')];
+    // Phone poses by distance from the current step (d = -2 … 2): x %, y %, turn in degrees, opacity.
+    const K = [[-22, -230, -16, 0], [-14, -118, -12, 1], [0, 24, -4, 1], [62, 80, 11, 1], [100, 150, 16, 0]];
+    let active = -1;
+    const set = i => {
+      if (i === active) return; active = i; story.dataset.active = i;
+      steps.forEach((li, k) => li.classList.toggle('on', k === i)); phones.forEach((ph, k) => ph.classList.toggle('on', k === i));
+    };
+    const place = f => { const sx = (rtl ? -1 : 1) * (innerWidth < 1000 ? 0.5 : 1); phones.forEach((ph, k) => {
+      const d = clamp(k - f, -2, 2) + 2, j = Math.min(3, Math.floor(d)), t = d - j, a = K[j], b = K[j + 1];
+      const v = a.map((x, q) => x + (b[q] - x) * t);
+      ph.style.transform = `translate(${(v[0] * sx).toFixed(2)}%, ${v[1].toFixed(2)}%) rotate(${(v[2] * sx).toFixed(2)}deg)`;
+      ph.style.opacity = v[3].toFixed(2); ph.style.visibility = v[3] > 0.01 ? '' : 'hidden';
+    }); };
+    jobs.push(() => {
+      const pin = innerHeight >= 600;
+      story.classList.toggle('pin', pin);
+      if (!pin) { steps.forEach(li => li.classList.add('on')); active = -1; return; }
+      const r = story.getBoundingClientRect();
+      const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+      const f = clamp(p * 1.12 - 0.04) * (steps.length - 1); // a short hold on the first and last step
+      set(Math.round(f));
+      place(reduced ? Math.round(f) : f);
+    });
+  }
+
+  let ticking = false;
+  const run = () => { ticking = false; jobs.forEach(j => j()); };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+  addEventListener('resize', run);
+  run();
+})();
