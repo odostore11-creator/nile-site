@@ -759,7 +759,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .ph-avatar .ph-lotus { width: 52px; height: 52px; }
 .ph-call-btns { display: flex; gap: 36px; margin-top: 70px; }
 .ph-call-btns span { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 600; }
-.ph-call-btns .no { background: #c24a3b; } .ph-call-btns .yes { background: #1f8f5a; }
+.ph-call-btns .no { background: #c24a3b; } .ph-call-btns .yes { background: #1a7d4e; }
 .ph-card { background: var(--snow); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
 .ph-card > b { display: block; color: var(--deep); font-size: 17px; margin-bottom: 10px; }
 .ph-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -887,3 +887,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   .story.pin .how-wa { display: none; }
   .story.pin .story-phones .phone { scale: .72; transform-origin: bottom center; }
 }
+
+/* Headings only screen readers need (keeps h1 → h2 → h3 in order on list pages). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

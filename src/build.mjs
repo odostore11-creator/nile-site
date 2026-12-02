@@ -318,8 +318,8 @@ function stats(lang) {
   const labels = { partners: ar ? 'شريك من مستشفيات وعيادات وأندية' : 'partner hospitals, clinics and clubs', cities: ar ? 'مدينة نخدمها' : 'cities served',
     patients: ar ? 'مريض تابعناه في بيته' : 'patients treated at home', rating: ar ? `تقييم مرضانا${STATS?.ratingCount ? ` (${STATS.ratingCount})` : ''}` : `patient rating${STATS?.ratingCount ? ` (${STATS.ratingCount})` : ''}` };
   const confirmed = STATS ? Object.entries(labels).filter(([k]) => STATS[k] != null).map(([k, l]) => [k === 'rating' ? `★ ${STATS[k]}` : `${STATS[k]}${k === 'patients' || k === 'partners' ? '+' : ''}`, l]) : [];
-  const facts = ar ? [['6', 'تخصصات علاج طبيعي'], [String(SERVICES[0].minutes), 'دقيقة للكشف الأول في بيتك'], [String(SERVICES[1].price), 'ج.م للجلسة، والدفع بعدها'], ['3', 'أخصائيين مؤسسين يشرفون على خطة علاجك']]
-    : [['6', 'physiotherapy specialties'], [String(SERVICES[0].minutes), 'minute first assessment at home'], [String(SERVICES[1].price), 'EGP a session, paid after'], ['3', 'specialist founders oversee your plan']];
+  const facts = ar ? [['6', 'تخصصات علاج طبيعي'], [String(SERVICES[0].minutes), 'دقيقة للكشف الأول في بيتك'], [String(SERVICES[1].price), 'ج.م للجلسة، والدفع بعدها'], ['3', 'دكاترة علاج طبيعي أسّسوا الشركة']]
+    : [['6', 'physiotherapy specialties'], [String(SERVICES[0].minutes), 'minute first assessment at home'], [String(SERVICES[1].price), 'EGP a session, paid after'], ['3', 'physiotherapy doctors founded the company']];
   const s = confirmed.length >= 2 ? confirmed.concat(facts).slice(0, 4) : facts;
   return `<section class="stats-band"><div class="wrap stats-in">${s.map(([n, l]) => `<p><b><bdi dir="ltr">${n}</bdi></b><span>${l}</span></p>`).join('')}</div></section>`;
 }
@@ -398,7 +398,7 @@ function firstVisit(lang) {
 function priceTable(p, lang) {
   const { t, ar, book, r } = L(p, lang);
   const rows = ar ? ['مدة الزيارة', 'المكان', 'الدفع', 'مناسبة لـ'] : ['Visit length', 'Where', 'Payment', 'Best for'];
-  return `<section class="sec" id="prices"><div class="wrap"><div class="ptable">
+  return `<section class="sec" id="prices"><div class="wrap"><h2 class="sr-only">${ar ? 'الأسعار' : 'Prices'}</h2><div class="ptable">
   <div class="pt-col pt-labels" aria-hidden="true"><div class="pt-head"></div><div class="pt-price"></div>${rows.map(x => `<div class="pt-cell">${x}</div>`).join('')}<div class="pt-cta"></div></div>
   ${SERVICES.map((s, i) => `<article class="pt-col${i === 0 ? ' featured' : ''}">
     <div class="pt-head">${i === 0 ? `<p class="badge">${ar ? 'البداية الموصى بها' : 'Recommended first step'}</p>` : ''}<h3>${ar ? `<a href="${r(s.path)}">${s.ar.name}</a>` : s.en.name}</h3></div>
@@ -516,15 +516,15 @@ function founders(lang, heading = true, { feature = false, p = '/' } = {}) {
   // Home: the founders are the lead claim, so they get the deep-teal band (like the facts band and the mission panel)
   // with the lotus behind, the question a family actually asks, and each name before its specialty.
   if (feature) return `<section class="sec ff" id="founders"><svg class="ff-lotus" viewBox="0 0 100 100" aria-hidden="true">${LOTUS}</svg><div class="wrap ff-in">
-  <div class="ff-head"><h2>${ar ? 'مين بيشرف على خطة علاجك؟' : 'Who oversees your treatment plan?'}</h2>
-    <p>${ar ? 'ثلاثة أخصائيين علاج طبيعي أسّسوا Nile&nbsp;Therapy، ويشرفون على خطط العلاج ويتابعونها مع الأخصائي الذي يزورك.' : 'Three specialist physiotherapists founded Nile Therapy. They oversee every treatment plan and follow it up with the physiotherapist who visits you.'}</p>
+  <div class="ff-head"><h2>${ar ? 'مين ورا Nile&nbsp;Therapy؟' : 'Who is behind Nile Therapy?'}</h2>
+    <p>${ar ? 'ثلاثة دكاترة علاج طبيعي أسّسوا Nile&nbsp;Therapy، ومعهم فريق من دكاترة العلاج الطبيعي يزورونك في بيتك.' : 'Three physiotherapy doctors founded Nile Therapy, with a team of physiotherapy doctors who visit you at home.'}</p>
     <a class="ff-more" href="${rel(p, ar ? '/mn-nhn' : '/en/about')}#founders">${ar ? 'اعرف أكثر عن المؤسسين' : 'More about the founders'} ${icon('arrow', 'flip')}</a></div>
   <ol class="ff-list">${FOUNDERS.map(f => `<li class="ff-item">
     ${withPhotos ? `<img class="ff-photo" src="{A}img/${photo(f)}-600.webp" alt="" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
     <div><h3>${f[lang].name}</h3><p class="ff-plain">${f[lang].plain}</p><p class="ff-meta">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p></div></li>`).join('')}</ol>
 </div></section>`;
   return `<section class="sec" id="founders"><div class="wrap">
-  ${heading ? `<div class="sec-head"><h2>${ar ? 'المؤسسون' : 'Meet the founders'}</h2><p>${ar ? 'ثلاثة أخصائيين علاج طبيعي أسّسوا Nile&nbsp;Therapy، ويشرفون على خطط العلاج ويتابعونها مع الأخصائي الذي يزورك.' : 'Three specialist physiotherapists founded Nile Therapy. They oversee every treatment plan and follow it up with the physiotherapist who visits you.'}</p></div>` : ''}
+  ${heading ? `<div class="sec-head"><h2>${ar ? 'المؤسسون' : 'Meet the founders'}</h2><p>${ar ? 'ثلاثة دكاترة علاج طبيعي أسّسوا Nile&nbsp;Therapy، ومعهم فريق من دكاترة العلاج الطبيعي يزورونك في بيتك.' : 'Three physiotherapy doctors founded Nile Therapy, with a team of physiotherapy doctors who visit you at home.'}</p></div>` : ''}
   <div class="founders${withPhotos ? ' with-photos' : ''}">${FOUNDERS.map(f => `<article class="founder">
     ${withPhotos ? `<img class="f-photo" src="{A}img/${photo(f)}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
     <div><p class="role">${f[lang].spec}</p><h3>${f[lang].name}</h3><p class="spec">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p></div></article>`).join('')}</div>
@@ -566,10 +566,10 @@ function aboutText(lang) {
   const ar = lang === 'ar';
   const paras = ar ? ['هي وكالة متخصصة في العلاج الطبيعي والرعاية المنزلية، بتربط المرضى بأطباء علاج طبيعي مرخّصين وكوادر طبية مؤهلة في كل أنحاء مصر. بنقدّم خدمات تأهيل وعلاج بجودة عالية جوه بيتك، علشان نوفرلك الراحة والأمان ونساعدك تشوف تحسّن حقيقي وملموس في حالتك.',
     'نظام الرعاية المنزلية المتكامل بتاعنا بيجمع بين العلاج الطبيعي، والتمريض، واستخدام أحدث التقنيات الطبية، علشان نوفّر مستوى رعاية قريب من المستشفى لكن في بيتك. سواء تأهيل إصابات المخ والأعصاب، مشاكل العظام، التعافي بعد العمليات، أو رعاية كبار السن — كل برنامج بيتصمم مخصوص على حسب حالة كل مريض واحتياجاته.',
-    'من خلال شبكة متنامية من أخصائيين معتمدين، وإشراف طبي مستمر، ومنسقين ميدانيين، بنضمنلك خدمة احترافية، متابعة مستمرة، واهتمام إنساني حقيقي.']
+    'من خلال شبكة متنامية من دكاترة علاج طبيعي معتمدين، وإشراف طبي مستمر، ومنسقين ميدانيين، بنضمنلك خدمة احترافية، متابعة مستمرة، واهتمام إنساني حقيقي.']
     : ['Nile Therapy is a physiotherapy and home-care agency that connects patients with licensed physiotherapists and qualified medical staff across Egypt. We bring high-quality treatment and rehabilitation into your home, for comfort, safety and real, measurable progress.',
       'Our integrated home-care system combines physiotherapy, nursing and modern medical technology to bring near-hospital care to your home: neuro rehabilitation, orthopedic problems, recovery after surgery or elderly care, each program designed around the patient.',
-      'Through a growing network of accredited specialists, continuous medical supervision and field coordinators, we guarantee professional service, ongoing follow-up and genuine human care.'];
+      'Through a growing network of accredited physiotherapy doctors, continuous medical supervision and field coordinators, we guarantee professional service, ongoing follow-up and genuine human care.'];
   // The same three paragraphs, laid out as an opening statement, two pillars and the mission card.
   return `<section class="sec about-sec"><div class="wrap">
   <div class="about-open"><p class="eyebrow">${ar ? 'من نحن' : 'About us'}</p><h2>${ar ? 'شركة النيل للعلاج الطبيعي' : 'About Nile Therapy'}</h2><p class="about-lead">${paras[0]}</p></div>
@@ -593,8 +593,8 @@ const pageHead = (h1, lead, crumbs = '') => `<section class="page-head"><div cla
 // ---------- booking form ----------
 function bookingForm(lang) {
   const ar = lang === 'ar';
-  const f = ar ? { name: 'الاسم بالكامل', phone: 'رقم الموبايل (واتساب إن أمكن)', gov: 'المحافظة', addr: 'العنوان أو المنطقة', addrPh: 'مثال: مدينة نصر، شارع مكرم عبيد', loc: 'شارك موقعك (اختياري)', locBtn: 'استخدم موقعي الحالي', locHelp: 'يساعدنا نرسل لك أقرب أخصائي. أو الصق رابط موقعك من خرائط جوجل.', service: 'الخدمة', choose: 'اختر…', other: 'أخرى / غير متأكد', date: 'اليوم المفضّل', time: 'الوقت المفضّل', morning: 'صباحاً', afternoon: 'بعد الظهر', evening: 'مساءً', any: 'أي وقت', complaint: 'الشكوى أو الحالة', complaintPh: 'مثال: ألم في الرقبة منذ شهر، أو تأهيل بعد عملية ركبة', consent: 'أوافق على أن تحتفظ Nile Therapy ببياناتي لتنظيم الجلسات والتواصل معي.', send: 'إرسال طلب الحجز', note: 'سنتواصل معك لتأكيد الموعد. الدفع نقداً بعد الجلسة.', s1: 'بياناتك', email: 'البريد الإلكتروني (اختياري)', emailHelp: 'نرسل لك ملخص الحجز على بريدك.', s2: 'تفاصيل الزيارة', req: 'مطلوب' }
-    : { name: 'Full name', phone: 'Mobile number (WhatsApp if possible)', gov: 'Governorate', addr: 'Address or area', addrPh: 'e.g. Nasr City, Makram Ebeid St.', loc: 'Share your location (optional)', locBtn: 'Use my current location', locHelp: 'Helps us send the nearest physiotherapist. Or paste a Google Maps link.', service: 'Service', choose: 'Choose…', other: 'Other / not sure', date: 'Preferred day', time: 'Preferred time', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', any: 'Any time', complaint: 'Complaint or condition', complaintPh: 'e.g. neck pain for a month, or rehab after knee surgery', consent: 'I agree that Nile Therapy keeps my details to arrange sessions and contact me.', send: 'Send booking request', note: "We'll call you to confirm. Pay cash after the session.", s1: 'Your details', email: 'Email (optional)', emailHelp: 'We will email you a summary of your booking.', s2: 'About the visit', req: 'required' };
+  const f = ar ? { name: 'الاسم بالكامل', phone: 'رقم الموبايل (واتساب إن أمكن)', gov: 'المحافظة', addr: 'العنوان أو المنطقة', addrPh: 'مثال: مدينة نصر، شارع مكرم عبيد', loc: 'شارك موقعك (اختياري)', locBtn: 'استخدم موقعي الحالي', locHelp: 'يساعدنا نرسل لك أقرب دكتور. أو الصق رابط موقعك من خرائط جوجل.', service: 'الخدمة', choose: 'اختر…', other: 'أخرى / غير متأكد', date: 'اليوم المفضّل', time: 'الوقت المفضّل', morning: 'صباحاً', afternoon: 'بعد الظهر', evening: 'مساءً', any: 'أي وقت', complaint: 'الشكوى أو الحالة', complaintPh: 'مثال: ألم في الرقبة منذ شهر، أو تأهيل بعد عملية ركبة', consent: 'أوافق على أن تحتفظ Nile Therapy ببياناتي لتنظيم الجلسات والتواصل معي.', send: 'إرسال طلب الحجز', note: 'سنتواصل معك لتأكيد الموعد. الدفع نقداً بعد الجلسة.', s1: 'بياناتك', email: 'البريد الإلكتروني (اختياري)', emailHelp: 'نرسل لك ملخص الحجز على بريدك.', s2: 'تفاصيل الزيارة', req: 'مطلوب' }
+    : { name: 'Full name', phone: 'Mobile number (WhatsApp if possible)', gov: 'Governorate', addr: 'Address or area', addrPh: 'e.g. Nasr City, Makram Ebeid St.', loc: 'Share your location (optional)', locBtn: 'Use my current location', locHelp: 'Helps us send the nearest doctor. Or paste a Google Maps link.', service: 'Service', choose: 'Choose…', other: 'Other / not sure', date: 'Preferred day', time: 'Preferred time', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', any: 'Any time', complaint: 'Complaint or condition', complaintPh: 'e.g. neck pain for a month, or rehab after knee surgery', consent: 'I agree that Nile Therapy keeps my details to arrange sessions and contact me.', send: 'Send booking request', note: "We'll call you to confirm. Pay cash after the session.", s1: 'Your details', email: 'Email (optional)', emailHelp: 'We will email you a summary of your booking.', s2: 'About the visit', req: 'required' };
   const star = `<span class="req" aria-hidden="true">*</span>`;
   return `<form class="card booking" id="booking" novalidate data-lang="${lang}" aria-describedby="booking-err">
   <p class="step-label"><span>1</span>${f.s1}</p>
@@ -625,7 +625,7 @@ function bookingForm(lang) {
 function bookingAside(lang) {
   const ar = lang === 'ar';
   return `<aside class="book-aside"><h2>${ar ? 'ماذا يحدث بعد الحجز؟' : 'What happens next?'}</h2>
-    <ol>${(ar ? ['نتصل بك لتأكيد الموعد.', 'نرسل لك أقرب أخصائي مرخّص.', 'الجلسة في بيتك، والدفع نقداً بعدها.'] : ['We call you to confirm the time.', 'We send the nearest licensed physiotherapist.', 'The session is at your home; pay cash after.']).map(x => `<li>${x}</li>`).join('')}</ol>
+    <ol>${(ar ? ['نتصل بك لتأكيد الموعد.', 'نرسل لك أقرب دكتور علاج طبيعي.', 'الجلسة في بيتك، والدفع نقداً بعدها.'] : ['We call you to confirm the time.', 'We send the nearest physiotherapy doctor.', 'The session is at your home; pay cash after.']).map(x => `<li>${x}</li>`).join('')}</ol>
     <p>${ar ? 'تفضّل واتساب؟' : 'Prefer WhatsApp?'}</p><a class="btn ghost block" href="${WA(lang)}" rel="noopener" target="_blank" data-track="whatsapp:booking-aside">${icon('wa')}${T[lang].wa}</a></aside>`;
 }
 
@@ -652,7 +652,7 @@ add({ path: '/en', lang: 'en', pair: '/', title: 'Nile Therapy | Expert Physioth
   body: homeBody('en') });
 
 add({ path: '/mn-nhn', lang: 'ar', pair: '/en/about', title: 'من نحن | Nile Therapy - شركة النيل للعلاج الطبيعي',
-  description: 'Nile Therapy وكالة متخصصة في العلاج الطبيعي والرعاية المنزلية، أسسها أطباء علاج طبيعي، وتربط المرضى بأخصائيين مرخّصين في كل أنحاء مصر.',
+  description: 'Nile Therapy وكالة متخصصة في العلاج الطبيعي والرعاية المنزلية، أسسها أطباء علاج طبيعي، وتربط المرضى بدكاترة علاج طبيعي مرخّصين في كل أنحاء مصر.',
   body: p => pageHead('من نحن', 'شركة النيل للعلاج الطبيعي والرعاية المنزلية — العلاج يوصل لحد باب بيتك.') + aboutText('ar') + story('ar') + stats('ar') + visits('ar') + founders('ar') + timeline('ar') + partners('ar') + ctaBand(p, 'ar') });
 add({ path: '/en/about', lang: 'en', pair: '/mn-nhn', title: 'About Nile Therapy | Physiotherapy & Home Care in Egypt',
   description: 'Nile Therapy is a physiotherapy and home-care agency founded by physiotherapists, connecting patients with licensed physiotherapists across Egypt.',
@@ -667,8 +667,8 @@ add({ path: '/hjz-almwaayd', lang: 'ar', pair: '/en/book', title: 'حجز جلس
   description: 'استمتع بخدمات العلاج الطبيعي في المنزل مع حجز مواعيد لجلسات العلاج الطبيعي بسهولة. املأ نموذج الحجز وسيتواصل معك أحد المتخصصين، والدفع بعد الجلسة.',
   body: p => pageHead('حجز المواعيد', 'سواء كان لديك استفسار طبي أو تحتاج إلى حجز جلسة علاج طبيعي، نحن هنا من أجلك. املأ النموذج وسيتواصل معك أحد المتخصصين.') + `<section class="sec"><div class="wrap book-layout">${bookingForm('ar')}${bookingAside('ar')}</div></section>` });
 add({ path: '/en/book', lang: 'en', pair: '/hjz-almwaayd', title: 'Book a Home Physiotherapy Session | Nile Therapy', bodyClass: 'is-booking',
-  description: 'Book a physiotherapy session at your home with Nile Therapy. Fill in the form and a specialist will call you; pay after the session.',
-  body: p => pageHead('Book a session', 'Tell us a little about your case and a specialist will call you to confirm the best time.') + `<section class="sec"><div class="wrap book-layout">${bookingForm('en')}${bookingAside('en')}</div></section>` });
+  description: 'Book a physiotherapy session at your home with Nile Therapy. Fill in the form and our team will call you; pay after the session.',
+  body: p => pageHead('Book a session', 'Tell us a little about your case and our team will call you to confirm the best time.') + `<section class="sec"><div class="wrap book-layout">${bookingForm('en')}${bookingAside('en')}</div></section>` });
 
 add({ path: '/online-store', lang: 'ar', title: 'الخدمات والأسعار | Nile Therapy',
   description: 'أسعار جلسات العلاج الطبيعي في المنزل مع Nile Therapy: كشف منزلي وجلسة أولى، جلسات العظام، وجلسات المخ والأعصاب. احجز أونلاين وادفع بعد الجلسة.',
@@ -714,7 +714,7 @@ add(articlePage('en', 'Home Physiotherapy: Your First Visit', 'How a home physio
   <h2>After the visit</h2><p>Sessions follow the plan, with regular reassessment so the program keeps up with your progress. With Nile Therapy you book online, a licensed physiotherapist near you visits, and you pay cash after the session.</p>`,
   HOMECARE_EN, '2026-11-23', 'icu', '/en/resources', 'Resources'));
 
-const listBody = (lang, h1, lead, items, extra = '') => p => pageHead(h1, lead) + `<section class="sec"><div class="wrap">${extra}${articleCards(p, lang, items)}</div></section>` + ctaBand(p, lang);
+const listBody = (lang, h1, lead, items, extra = '') => p => pageHead(h1, lead) + `<section class="sec"><div class="wrap"><h2 class="sr-only">${lang === 'ar' ? 'كل المقالات' : 'All articles'}</h2>${extra}${articleCards(p, lang, items)}</div></section>` + ctaBand(p, lang);
 add({ path: '/almqalat', lang: 'ar', title: 'المقالات | Nile Therapy', description: 'مقالات طبية موثوقة عن العلاج الطبيعي وإعادة التأهيل من Nile Therapy: آلام الرقبة والظهر، التأهيل بعد العمليات والجلطات، وآخر الأخبار.',
   body: listBody('ar', 'المقالات و أخر الاخبار', 'قال الإمام الشافعي رحمه الله: «إنما العِلمُ عِلمان: عِلمُ الدِّين، وعِلمُ الدُّنيا، فأشرفُ علمِ الدُّنيا الطِّب.»', arArticleList,
     `<p class="narrow">وقال الإمام ابن سينا: «الطِّبُّ علمٌ يُعرَفُ به أحوالُ بدنِ الإنسان، من حيثُ ما يَصحُّ ويَمرضُ، حفظًا للصِّحة، واستردادًا لها عند زوالها.» نلتزم في Nile Therapy بتقديم مقالات طبية موثوقة قائمة على الدليل العلمي، إلى جانب آخر الأخبار والشراكات.</p><div class="tabs"><a class="chip" href="almqalat-altbyh">المقالات الطبية</a>${NEWS.length ? '<a class="chip" href="akhr-alakhbar">أخر الأخبار</a>' : ''}</div>`) });
