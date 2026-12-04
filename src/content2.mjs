@@ -11,9 +11,39 @@ export const FOUNDERS = [
     en: { name: 'Dr. Ahmed Nader', role: 'Co-founder & COO', spec: 'Neuromuscular Physiotherapy', plain: 'Stroke, nerves and muscles' } },
 ];
 
+// Each founder's profile page (from their CVs, 2026-12). No phone numbers or emails here: the site only shows the company's
+// contact details. A founder without a profile gets a short page (name, specialty, book with them).
+export const FOUNDER_PAGES = {
+  mostafa: { slug: 'mostafa-ismail',
+    ar: { about: 'دكتور علاج طبيعي متخصص في علاج العظام والعضلات بالعلاج اليدوي، وفي تأهيل ما بعد الجلطات وإصابات الملاعب والعمليات. يضع لكل مريض خطة تأهيل خاصة بحالته، ومهتم بتنسيق رحلة العلاج للمرضى القادمين من خارج مصر (السياحة العلاجية).',
+      helps: ['التأهيل بعد الجلطات الدماغية', 'إصابات الملاعب والرياضيين', 'التأهيل بعد عمليات العظام', 'آلام الظهر والرقبة والمفاصل', 'العلاج اليدوي للعظام والعضلات', 'المرضى القادمون من خارج مصر'],
+      work: [['مؤسس شريك والمدير التنفيذي', 'Nile Therapy'], ['دكتور علاج طبيعي', 'حالات العظام والأعصاب، بما فيها ما بعد العمليات والحالات المزمنة']],
+      study: [['بكالوريوس العلاج الطبيعي', 'جامعة القاهرة، دفعة 2023'], ['دبلومة العلاج اليدوي', 'تقنيات متقدمة لاضطرابات العظام والعضلات']],
+      langs: 'العربية، الإنجليزية' },
+    en: { about: 'A physiotherapy doctor who focuses on musculoskeletal care and manual therapy, and on rehabilitation after stroke, sports injuries and surgery. He builds each patient a plan around their own case, and coordinates care for patients travelling to Egypt for treatment (medical tourism).',
+      helps: ['Rehabilitation after a stroke', 'Sports injuries', 'Rehabilitation after orthopedic surgery', 'Back, neck and joint pain', 'Manual therapy for muscles and joints', 'Patients travelling to Egypt for treatment'],
+      work: [['Co-founder & CEO', 'Nile Therapy'], ['Physiotherapy doctor', 'Musculoskeletal and neurological cases, including post-operative and chronic conditions']],
+      study: [['Bachelor of Physical Therapy', 'Cairo University, class of 2023'], ['Manual Therapy Diploma', 'Advanced techniques for musculoskeletal disorders']],
+      langs: 'Arabic, English' } },
+  abdelrahman: { slug: 'abdelrahman-sameh',
+    ar: { about: 'دكتور علاج طبيعي وباحث، متخصص في تأهيل القلب والصدر والعناية المركزة والباطنة. عمل في عناية مركزة بها 35 سريراً، ويتابع مرضى القلب والصدر في بيوتهم. يدرس دبلومة الدراسات العليا في تأهيل القلب والصدر والعناية المركزة بجامعة بنها، وكان كاتباً ومحرراً في موقع Physiopedia العالمي.',
+      helps: ['بعد الخروج من العناية المركزة أو المستشفى', 'أمراض القلب والصدر والتنفس', 'العلاج الطبيعي للصدر', 'قبل العمليات وبعدها', 'كبار السن وضعف الحركة', 'التأهيل العصبي والعظام'],
+      work: [['مؤسس شريك والمدير التقني، ودكتور علاج طبيعي', 'Nile Therapy، منذ 2025'], ['دكتور علاج طبيعي في العناية المركزة', 'مستشفى التيسير التخصصي، الزقازيق (2025–2026)'], ['دكتور علاج طبيعي', 'ألفا كير، العبور (2025–2026)'], ['دكتور علاج طبيعي', 'مستشفى الزقازيق العام (2025–2026)'], ['كاتب ومحرر', 'Physiopedia، المملكة المتحدة عن بُعد (2024–2025)']],
+      study: [['دبلومة الدراسات العليا في تأهيل القلب والصدر والعناية المركزة', 'جامعة بنها (تبدأ نوفمبر 2026)'], ['بكالوريوس العلاج الطبيعي', 'جامعة بنها، 2025']],
+      training: ['العلاج الطبيعي في العناية المركزة', 'الإنعاش القلبي الأساسي (BLS)', 'العلاج اليدوي والإبر الجافة', 'علاج الوذمة اللمفاوية', 'الموجات فوق الصوتية للعضلات والأعصاب', 'تقييم العمود الفقري والعظام', 'المراجعات المنهجية (Cochrane وجامعة جونز هوبكنز)'],
+      langs: 'العربية، الإنجليزية، الفرنسية، الألمانية (مبتدئ)' },
+    en: { about: 'A physiotherapy doctor and researcher specialising in cardiopulmonary, intensive care (ICU) and internal-medicine rehabilitation. He has worked in a 35-bed ICU and follows heart and lung patients at home. He is studying for a postgraduate diploma in Cardiopulmonary & ICU Rehabilitation at Benha University, and was an author and editor for Physiopedia.',
+      helps: ['After leaving intensive care or hospital', 'Heart, chest and breathing conditions', 'Chest physiotherapy', 'Before and after surgery', 'Older adults with weak mobility', 'Neuro and orthopedic rehabilitation'],
+      work: [['Co-founder & CTO, physiotherapy doctor', 'Nile Therapy, since 2025'], ['ICU physiotherapist', 'Al Taysser Group Hospital, Zagazig (2025–2026)'], ['Physiotherapist', 'Alpha Care, El Obour (2025–2026)'], ['Physiotherapist', 'Zagazig Public Hospital (2025–2026)'], ['Author & editor', 'Physiopedia, UK (remote, 2024–2025)']],
+      study: [['Postgraduate Diploma, Cardiopulmonary & ICU Rehabilitation', 'Benha University (from November 2026)'], ['Bachelor of Physical Therapy and Rehabilitation Medicine', 'Benha University, 2025']],
+      training: ['ICU physiotherapy', 'Basic Life Support (BLS)', 'Manual therapy and dry needling', 'Lymphedema management', 'Diagnostic ultrasound for muscle and nerve', 'Spine and musculoskeletal assessment', 'Systematic reviews (Cochrane, Johns Hopkins)'],
+      langs: 'Arabic, English, French, German (basic)' } },
+  ahmed: { slug: 'ahmed-nader' },
+};
+
 export const FAQ = {
   ar: [
-    ['بكم جلسة العلاج الطبيعي في المنزل؟', 'الكشف المنزلي مع الجلسة الأولى 800 جنيه (حوالي 120 دقيقة)، وجلسات العظام أو المخ والأعصاب 500 جنيه للجلسة. نوضح لك عدد الجلسات المقترح بعد التقييم.'],
+    ['بكم جلسة العلاج الطبيعي في المنزل؟', 'نبدأ دائماً بالكشف المنزلي مع الجلسة الأولى بـ 1200 جنيه (حوالي 90 دقيقة). بعدها يضع دكتورك خطة علاج تناسب حالتك، وكل جلسة في الخطة بـ 800 جنيه. لا يمكن حجز جلسة منفردة بدون الكشف الأول.'],
     ['متى وكيف أدفع؟', 'الدفع نقداً بعد الجلسة، ولا يوجد أي دفع أونلاين.'],
     ['هل تغطون منطقتي؟', 'نعمل من خلال فريق من دكاترة العلاج الطبيعي في مدن كثيرة في مصر. اختر محافظتك في نموذج الحجز وسنؤكد لك أقرب دكتور متاح.'],
     ['من الذي سيزورني؟', 'دكتور علاج طبيعي مرخّص من فريق Nile Therapy، مع متابعة مستمرة لخطة العلاج.'],
@@ -21,7 +51,7 @@ export const FAQ = {
     ['هل يمكن الحجز عبر واتساب؟', 'نعم، يمكنك مراسلتنا على واتساب في أي وقت، أو ملء نموذج الحجز وسنتصل بك لتأكيد الموعد.'],
   ],
   en: [
-    ['How much is a home physiotherapy session?', 'The home assessment with the first session is EGP 800 (about 120 minutes). Orthopedic or neurological sessions are EGP 500 each. After the assessment we tell you how many sessions we suggest.'],
+    ['How much is a home physiotherapy session?', 'You always start with the home assessment and first session, EGP 1200 (about 90 minutes). Your doctor then plans your treatment, and each session in the plan is EGP 800. Single sessions are only booked after the first assessment.'],
     ['When and how do I pay?', 'You pay cash after the session. There is nothing to pay online.'],
     ['Do you cover my area?', 'We work through a team of physiotherapy doctors in many cities across Egypt. Choose your governorate in the booking form and we will confirm the nearest available doctor.'],
     ['Who will visit me?', 'A licensed physiotherapy doctor from the Nile Therapy team, with ongoing follow-up of your plan.'],

@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { SITE, CONTACT, GA, SERVICES, SPECIALTIES, TESTIMONIAL, GOVERNORATES, NECK } from './content.mjs';
-import { FOUNDERS, FAQ, SPEC_PAGES, ARTICLES } from './content2.mjs';
+import { FOUNDERS, FOUNDER_PAGES, FAQ, SPEC_PAGES, ARTICLES } from './content2.mjs';
 import { TURNSTILE_SITEKEY, CF_ANALYTICS_TOKEN } from './services.mjs'; // public keys: empty = off
 import { PHOTOS, REVIEWS, STATS, NEWS, STORY } from './pending.mjs'; // founders' content: empty = hidden
 
@@ -32,10 +32,10 @@ const pic = (name, alt, { cls = '', eager = false, sizes = '(max-width: 760px) 1
 // ---------- text ----------
 const T = {
   ar: { home: 'الرئيسية', services: 'الخدمات والأسعار', articles: 'المقالات', about: 'من نحن', reviews: 'آراء المرضى', book: 'احجز الآن', other: 'English', otherLang: 'en',
-    menu: 'القائمة', wa: 'واتساب', call: 'اتصل', egp: 'ج.م', min: 'دقيقة', atHome: 'في منزلك', bookThis: 'احجز الآن', bookFirst: 'ابدأ بالكشف المنزلي', afterFirst: 'الجلسات تبدأ بعد الكشف المنزلي الأول.', more: 'التفاصيل',
+    menu: 'القائمة', wa: 'واتساب', call: 'اتصل', egp: 'ج.م', min: 'دقيقة', atHome: 'في منزلك', bookThis: 'احجز الآن', bookFirst: 'ابدأ بالكشف المنزلي', afterFirst: 'ضمن خطة العلاج التي يضعها دكتورك بعد الكشف الأول.', more: 'التفاصيل',
     payNote: 'الدفع نقداً بعد الجلسة', tagline: 'شريكك الموثوق في رحلة العلاج الطبيعي.', rights: 'جميع الحقوق محفوظة لشركة النيل للعلاج الطبيعي', contact: 'تواصل معنا', read: 'اقرأ المقال', specialties: 'التخصصات' },
   en: { home: 'Home', services: 'Services & prices', articles: 'Resources', about: 'About', reviews: 'Testimonials', book: 'Book now', other: 'العربية', otherLang: 'ar',
-    menu: 'Menu', wa: 'WhatsApp', call: 'Call', egp: 'EGP', min: 'min', atHome: 'At your home', bookThis: 'Book now', bookFirst: 'Start with the home assessment', afterFirst: 'Sessions follow the first home assessment.', more: 'Details',
+    menu: 'Menu', wa: 'WhatsApp', call: 'Call', egp: 'EGP', min: 'min', atHome: 'At your home', bookThis: 'Book now', bookFirst: 'Start with the home assessment', afterFirst: 'Part of the plan your doctor sets after the first assessment.', more: 'Details',
     payNote: 'Pay cash after the session', tagline: 'Your trusted partner on your physiotherapy journey.', rights: 'All rights reserved, Nile Therapy', contact: 'Contact', read: 'Read article', specialties: 'Specialties' },
 };
 const waText = lang => encodeURIComponent(lang === 'ar' ? 'مرحباً، أريد حجز جلسة علاج طبيعي' : 'Hello, I would like to book a physiotherapy session');
@@ -255,7 +255,7 @@ function orgLd(lang) {
     alternateName: ['شركة النيل للعلاج الطبيعي', 'نايل ثيرابي', 'Nile Therapy Egypt'], url: SITE + (lang === 'ar' ? '/' : '/en'),
     logo: SITE + '/assets/logo/app-icon-filled.png', image: SITE + '/assets/og.png', telephone: CONTACT.phone, email: CONTACT.email,
     areaServed: AREA_SERVED, openingHoursSpecification: HOURS, address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
-    medicalSpecialty: 'Physiotherapy', priceRange: 'EGP 500–800',
+    medicalSpecialty: 'Physiotherapy', priceRange: 'EGP 800–1200',
     founder: FOUNDERS.map(f => ({ '@type': 'Person', name: f.en.name, alternateName: f.ar.name, jobTitle: f.en.role, description: f.en.spec })),
     sameAs: [CONTACT.facebook, CONTACT.instagram, CONTACT.tiktok] };
 }
@@ -407,7 +407,7 @@ function priceTable(p, lang) {
     <div class="pt-cell"><span class="pt-l">${rows[1]}</span>${icon('home')}${t.atHome}</div>
     <div class="pt-cell"><span class="pt-l">${rows[2]}</span>${icon('cash')}${ar ? 'نقداً بعد الجلسة' : 'Cash, after the session'}</div>
     <div class="pt-cell"><span class="pt-l">${rows[3]}</span><span>${s[lang].short}</span></div>
-    <div class="pt-cta"><a class="btn ${i === 0 ? 'book' : 'ghost'} block" href="${r(book)}?service=${s.key}" data-track="book:table-${s.key}">${i === 0 ? t.bookFirst : t.bookThis}</a>${ar ? `<a class="more" href="${r(s.path)}">${t.more} ${icon('arrow', 'flip')}</a>` : ''}</div>
+    <div class="pt-cta"><a class="btn ${i === 0 ? 'book' : 'ghost'} block" href="${r(book)}?service=${s.key}" data-track="book:table-${s.key}">${t.bookFirst}</a>${ar ? `<a class="more" href="${r(s.path)}">${t.more} ${icon('arrow', 'flip')}</a>` : ''}</div>
   </article>`).join('')}
 </div></div></section>`;
 }
@@ -498,13 +498,15 @@ function priceStrip(p, lang, { heading = true, home = false } = {}) {
     <h3>${ar ? `<a href="${r(s.path)}">${s.ar.name}</a>` : s.en.name}</h3><p class="desc">${s[lang].short}</p>${i === 0 ? '' : `<p class="after-first">${t.afterFirst}</p>`}
     <p class="amount"><b>${s.price}</b> ${t.egp}</p>
     <p class="meta"><span>${icon('clock')}${s.minutes} ${t.min}</span>${home ? '' : `<span>${icon('home')}${t.atHome}</span>`}</p>
-    <a class="btn ${i === 0 ? 'book' : 'ghost'} block" href="${r(book)}?service=${s.key}" data-track="book:price-${s.key}">${i === 0 ? t.bookFirst : t.bookThis}</a>
+    <a class="btn ${i === 0 ? 'book' : 'ghost'} block" href="${r(book)}?service=${s.key}" data-track="book:price-${s.key}">${t.bookFirst}</a>
     ${ar ? `<a class="more" href="${r(s.path)}">${t.more} ${icon('arrow', 'flip')}</a>` : ''}</article>`).join('')}</div>
   <p class="pay-note">${icon('cash')}${t.payNote}</p>
 </div></section>`;
 }
 // Until the portraits arrive: each founder's mark is the Nile Therapy lotus holding their specialty
 // (neuromuscular → brain, cardiopulmonary/critical care → heart). On hover the side petals open a little.
+// Each founder's profile page: /dr-<slug> (Arabic) and /en/founders/<slug>.
+const founderPath = (f, lang) => lang === 'ar' ? `/dr-${FOUNDER_PAGES[f.key].slug}` : `/en/founders/${FOUNDER_PAGES[f.key].slug}`;
 const founderMark = f => {
   const ic = /neuro/i.test(f.en.spec) ? 'brain' : 'heart';
   return `<span class="f-mark" aria-hidden="true"><svg class="f-lotus" viewBox="0 0 100 100">${LOTUS}</svg><svg class="f-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></span>`;
@@ -521,13 +523,15 @@ function founders(lang, heading = true, { feature = false, p = '/' } = {}) {
     <a class="ff-more" href="${rel(p, ar ? '/mn-nhn' : '/en/about')}#founders">${ar ? 'اعرف أكثر عن المؤسسين' : 'More about the founders'} ${icon('arrow', 'flip')}</a></div>
   <ol class="ff-list">${FOUNDERS.map(f => `<li class="ff-item">
     ${withPhotos ? `<img class="ff-photo" src="{A}img/${photo(f)}-600.webp" alt="" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
-    <div><h3>${f[lang].name}</h3><p class="ff-plain">${f[lang].plain}</p><p class="ff-meta">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p></div></li>`).join('')}</ol>
+    <div><h3>${f[lang].name}</h3><p class="ff-plain">${f[lang].plain}</p><p class="ff-meta">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p>
+      <a class="ff-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a></div></li>`).join('')}</ol>
 </div></section>`;
   return `<section class="sec" id="founders"><div class="wrap">
   ${heading ? `<div class="sec-head"><h2>${ar ? 'المؤسسون' : 'Meet the founders'}</h2><p>${ar ? 'ثلاثة دكاترة علاج طبيعي أسّسوا Nile&nbsp;Therapy، ومعهم فريق من دكاترة العلاج الطبيعي يزورونك في بيتك.' : 'Three physiotherapy doctors founded Nile Therapy, with a team of physiotherapy doctors who visit you at home.'}</p></div>` : ''}
   <div class="founders${withPhotos ? ' with-photos' : ''}">${FOUNDERS.map(f => `<article class="founder">
     ${withPhotos ? `<img class="f-photo" src="{A}img/${photo(f)}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
-    <div><p class="role">${f[lang].spec}</p><h3>${f[lang].name}</h3><p class="spec">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p></div></article>`).join('')}</div>
+    <div><p class="role">${f[lang].spec}</p><h3>${f[lang].name}</h3><p class="spec">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p>
+      <a class="f-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a></div></article>`).join('')}</div>
 </div></section>`;
 }
 // Patient reviews: the single real quote until the founders send more (pending.mjs REVIEWS, 2+ to show the grid).
@@ -597,6 +601,8 @@ function bookingForm(lang) {
     : { name: 'Full name', phone: 'Mobile number (WhatsApp if possible)', gov: 'Governorate', addr: 'Address or area', addrPh: 'e.g. Nasr City, Makram Ebeid St.', loc: 'Share your location (optional)', locBtn: 'Use my current location', locHelp: 'Helps us send the nearest doctor. Or paste a Google Maps link.', service: 'Service', choose: 'Choose…', other: 'Other / not sure', date: 'Preferred day', time: 'Preferred time', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', any: 'Any time', complaint: 'Complaint or condition', complaintPh: 'e.g. neck pain for a month, or rehab after knee surgery', consent: 'I agree that Nile Therapy keeps my details to arrange sessions and contact me.', send: 'Send booking request', note: "We'll call you to confirm. Pay cash after the session.", s1: 'Your details', email: 'Email (optional)', emailHelp: 'We will email you a summary of your booking.', s2: 'About the visit', req: 'required' };
   const star = `<span class="req" aria-hidden="true">*</span>`;
   return `<form class="card booking" id="booking" novalidate data-lang="${lang}" aria-describedby="booking-err">
+  ${FOUNDERS.map(x => `<p class="doc-pick" data-doc="${x.key}" hidden>${icon('check')}<span>${ar ? `الحجز مع <b>${x.ar.name}</b>` : `Booking with <b>${x.en.name}</b>`}</span> <a href="?" data-doc-clear>${ar ? 'أي دكتور متاح' : 'Any available doctor'}</a></p>`).join('')}
+  <input type="hidden" name="doctor" value="">
   <p class="step-label"><span>1</span>${f.s1}</p>
   ${forWhom(lang, 'b')}
   <div class="grid2"><label class="field"><span><span data-self="${f.name}" data-family="${ar ? 'اسم المريض بالكامل' : "Patient's full name"}">${f.name}</span>${star}</span><input type="text" name="name" autocomplete="name" required maxlength="120" dir="auto"></label>
@@ -607,7 +613,8 @@ function bookingForm(lang) {
   <label class="field"><span>${f.email}</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" dir="ltr" placeholder="name@example.com"><small>${f.emailHelp}</small></label>
   <p class="step-label"><span>2</span>${f.s2}</p>
   <div class="field"><span>${f.loc}</span><div class="loc-row"><button type="button" class="btn ghost sm" data-here>${icon('pin')}${f.locBtn}</button><input name="map_link" type="url" dir="ltr" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" aria-label="${f.loc}"></div><small>${f.locHelp}</small><input type="hidden" name="lat"><input type="hidden" name="lng"></div>
-  <label class="field"><span>${f.service}</span><select name="service"><option value="">${f.choose}</option>${SERVICES.map(s => `<option value="${s.key}">${s[lang].name} — ${s.price} ${T[lang].egp}</option>`).join('')}<option value="other">${f.other}</option></select></label>
+  <label class="field"><span>${ar ? 'الحالة تخص (اختياري)' : 'What is it about? (optional)'}</span><select name="service"><option value="">${f.choose}</option>${SERVICES.slice(1).map(s => `<option value="${s.key}">${s[lang].name}</option>`).join('')}<option value="other">${f.other}</option></select>
+    <small>${ar ? `كل حجز يبدأ بالكشف المنزلي مع الجلسة الأولى (${SERVICES[0].price} ج.م، حوالي ${SERVICES[0].minutes} دقيقة). بعدها يضع دكتورك خطة العلاج، وكل جلسة فيها ${SERVICES[1].price} ج.م.` : `Every booking starts with the home assessment and first session (EGP ${SERVICES[0].price}, about ${SERVICES[0].minutes} min). Your doctor then plans your treatment; each session in the plan is EGP ${SERVICES[1].price}.`}</small></label>
   <div class="grid2"><label class="field"><span>${f.date}${star}</span><input name="date" type="date" required></label>
     <label class="field"><span>${f.time}</span><select name="slot"><option value="any">${f.any}</option><option value="morning">${f.morning}</option><option value="afternoon">${f.afternoon}</option><option value="evening">${f.evening}</option></select></label></div>
   <label class="field"><span>${f.complaint}</span><textarea name="complaint" maxlength="1000" dir="auto" rows="3" placeholder="${f.complaintPh}"></textarea></label>
@@ -625,7 +632,7 @@ function bookingForm(lang) {
 function bookingAside(lang) {
   const ar = lang === 'ar';
   return `<aside class="book-aside"><h2>${ar ? 'ماذا يحدث بعد الحجز؟' : 'What happens next?'}</h2>
-    <ol>${(ar ? ['نتصل بك لتأكيد الموعد.', 'نرسل لك أقرب دكتور علاج طبيعي.', 'الجلسة في بيتك، والدفع نقداً بعدها.'] : ['We call you to confirm the time.', 'We send the nearest physiotherapy doctor.', 'The session is at your home; pay cash after.']).map(x => `<li>${x}</li>`).join('')}</ol>
+    <ol>${(ar ? ['نتصل بك لتأكيد الموعد.', `يزورك دكتور علاج طبيعي في بيتك للكشف مع الجلسة الأولى (حوالي ${SERVICES[0].minutes} دقيقة، ${SERVICES[0].price} ج.م).`, `دكتورك يضع خطة العلاج المناسبة لحالتك، وكل جلسة فيها ${SERVICES[1].price} ج.م. الدفع نقداً بعد كل جلسة.`] : ['We call you to confirm the time.', `A physiotherapy doctor visits your home for the assessment and first session (about ${SERVICES[0].minutes} min, EGP ${SERVICES[0].price}).`, `Your doctor plans the treatment for your case; each session in the plan is EGP ${SERVICES[1].price}. Pay cash after each session.`]).map(x => `<li>${x}</li>`).join('')}</ol>
     <p>${ar ? 'تفضّل واتساب؟' : 'Prefer WhatsApp?'}</p><a class="btn ghost block" href="${WA(lang)}" rel="noopener" target="_blank" data-track="whatsapp:booking-aside">${icon('wa')}${T[lang].wa}</a></aside>`;
 }
 
@@ -653,10 +660,10 @@ add({ path: '/en', lang: 'en', pair: '/', title: 'Nile Therapy | Expert Physioth
 
 add({ path: '/mn-nhn', lang: 'ar', pair: '/en/about', title: 'من نحن | Nile Therapy - شركة النيل للعلاج الطبيعي',
   description: 'Nile Therapy وكالة متخصصة في العلاج الطبيعي والرعاية المنزلية، أسسها أطباء علاج طبيعي، وتربط المرضى بدكاترة علاج طبيعي مرخّصين في كل أنحاء مصر.',
-  body: p => pageHead('من نحن', 'شركة النيل للعلاج الطبيعي والرعاية المنزلية — العلاج يوصل لحد باب بيتك.') + aboutText('ar') + story('ar') + stats('ar') + visits('ar') + founders('ar') + timeline('ar') + partners('ar') + ctaBand(p, 'ar') });
+  body: p => pageHead('من نحن', 'شركة النيل للعلاج الطبيعي والرعاية المنزلية — العلاج يوصل لحد باب بيتك.') + aboutText('ar') + story('ar') + stats('ar') + visits('ar') + founders('ar', true, { p }) + timeline('ar') + partners('ar') + ctaBand(p, 'ar') });
 add({ path: '/en/about', lang: 'en', pair: '/mn-nhn', title: 'About Nile Therapy | Physiotherapy & Home Care in Egypt',
   description: 'Nile Therapy is a physiotherapy and home-care agency founded by physiotherapists, connecting patients with licensed physiotherapists across Egypt.',
-  body: p => pageHead('About Nile Therapy', 'Physiotherapy and advanced home care: treatment that comes to your door.') + aboutText('en') + story('en') + stats('en') + visits('en') + founders('en') + timeline('en') + partners('en') + ctaBand(p, 'en') });
+  body: p => pageHead('About Nile Therapy', 'Physiotherapy and advanced home care: treatment that comes to your door.') + aboutText('en') + story('en') + stats('en') + visits('en') + founders('en', true, { p }) + timeline('en') + partners('en') + ctaBand(p, 'en') });
 
 const reviewsBody = lang => p => pageHead(lang === 'ar' ? 'آراء المرضى' : 'Patient testimonials', lang === 'ar' ? 'تجارب حقيقية من مرضى تعافوا معنا.' : 'Real experiences from patients who recovered with us.') + reviews(lang, { all: true })
   + `<section class="sec"><div class="wrap narrow center"><p>${lang === 'ar' ? `هل تعالجت معنا؟ يسعدنا سماع رأيك على <a href="${CONTACT.facebook}" rel="noopener" target="_blank">فيسبوك</a> أو <a href="${CONTACT.instagram}" rel="noopener" target="_blank">إنستجرام</a>.` : `Treated with us? We'd love to hear from you on <a href="${CONTACT.facebook}" rel="noopener" target="_blank">Facebook</a> or <a href="${CONTACT.instagram}" rel="noopener" target="_blank">Instagram</a>.`}</p></div></section>` + ctaBand(p, lang);
@@ -666,6 +673,46 @@ add({ path: '/en/testimonials', lang: 'en', pair: '/testimonials', title: 'Patie
 add({ path: '/hjz-almwaayd', lang: 'ar', pair: '/en/book', title: 'حجز جلسات العلاج الطبيعي في المنزل | Nile Therapy', bodyClass: 'is-booking',
   description: 'استمتع بخدمات العلاج الطبيعي في المنزل مع حجز مواعيد لجلسات العلاج الطبيعي بسهولة. املأ نموذج الحجز وسيتواصل معك أحد المتخصصين، والدفع بعد الجلسة.',
   body: p => pageHead('حجز المواعيد', 'سواء كان لديك استفسار طبي أو تحتاج إلى حجز جلسة علاج طبيعي، نحن هنا من أجلك. املأ النموذج وسيتواصل معك أحد المتخصصين.') + `<section class="sec"><div class="wrap book-layout">${bookingForm('ar')}${bookingAside('ar')}</div></section>` });
+// ---------- founders' profile pages (one per founder, both languages), each with "book with this doctor" ----------
+function founderPage(f, lang) {
+  const ar = lang === 'ar', d = FOUNDER_PAGES[f.key][lang], first = SERVICES[0], plan = SERVICES[1];
+  const book = ar ? '/hjz-almwaayd' : '/en/book';
+  const wa = `https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(ar ? `مرحباً، أريد حجز كشف منزلي مع ${f.ar.name}` : `Hello, I would like to book a home assessment with ${f.en.name}`)}`;
+  const photo = PHOTOS.founders?.[f.key];
+  const list = (title, rows) => rows?.length ? `<section class="prof-sec"><h2>${title}</h2><ul class="prof-rows">${rows.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section>` : '';
+  const chips = (title, xs) => xs?.length ? `<section class="prof-sec"><h2>${title}</h2><ul class="prof-chips">${xs.map(x => `<li>${x}</li>`).join('')}</ul></section>` : '';
+  return p => `<section class="page-head prof-head"><div class="wrap prof-top">
+      ${photo ? `<img class="prof-photo" src="{A}img/${photo}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600">` : founderMark(f)}
+      <div><p class="crumbs"><a href="${rel(p, ar ? '/mn-nhn' : '/en/about')}#founders">${ar ? 'المؤسسون' : 'The founders'}</a></p>
+      <h1>${f[lang].name}</h1><p class="prof-role">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p><p class="lead">${f[lang].spec}</p></div></div></section>
+  <section class="sec"><div class="wrap book-layout prof">
+    <div class="prof-main">
+      ${d ? `<section class="prof-sec"><h2>${ar ? 'نبذة' : 'About'}</h2><p>${d.about}</p></section>` : `<section class="prof-sec"><h2>${ar ? 'يساعد في' : 'Helps with'}</h2><p>${f[lang].plain}.</p></section>`}
+      ${chips(ar ? 'يساعد في' : 'Helps with', d?.helps)}
+      ${list(ar ? 'الخبرة' : 'Experience', d?.work)}
+      ${list(ar ? 'التعليم' : 'Education', d?.study)}
+      ${chips(ar ? 'تدريبات وشهادات' : 'Training and certificates', d?.training)}
+      ${d?.langs ? `<section class="prof-sec"><h2>${ar ? 'اللغات' : 'Languages'}</h2><p>${d.langs}</p></section>` : ''}
+    </div>
+    <aside class="book-aside prof-book"><h2>${ar ? `احجز مع ${f.ar.name}` : `Book with ${f.en.name}`}</h2>
+      <p class="prof-price"><b>${first.price}</b> ${T[lang].egp} <span>${ar ? `الكشف المنزلي مع الجلسة الأولى، حوالي ${first.minutes} دقيقة` : `Home assessment and first session, about ${first.minutes} min`}</span></p>
+      <p class="muted small">${ar ? `بعد الكشف يضع الدكتور خطة العلاج المناسبة لحالتك، وكل جلسة فيها ${plan.price} ج.م. الدفع نقداً بعد كل جلسة، في بيتك.` : `After the assessment the doctor plans your treatment; each session in the plan is EGP ${plan.price}. Pay cash after each session, at your home.`}</p>
+      <a class="btn book block" href="${rel(p, book)}?doctor=${f.key}" data-track="book:founder-${f.key}">${icon('cal')}${ar ? 'احجز مع الدكتور' : 'Book with this doctor'}</a>
+      <a class="btn ghost block" href="${wa}" rel="noopener" target="_blank" data-track="whatsapp:founder-${f.key}">${icon('wa')}${T[lang].wa}</a>
+      <p class="muted small">${ar ? 'لو الدكتور مش متاح في اليوم اللي تختاره، نتصل بك ونتفق على أقرب موعد.' : "If the doctor isn't free on the day you pick, we call you to agree the nearest time."}</p>
+    </aside></div></section>` + ctaBand(p, lang);
+}
+for (const f of FOUNDERS) for (const lang of ['ar', 'en']) {
+  const other = lang === 'ar' ? 'en' : 'ar', n = f[lang].name;
+  add({ path: founderPath(f, lang), lang, pair: founderPath(f, other),
+    title: lang === 'ar' ? `${n} | Nile Therapy` : `${n}, ${f.en.role} | Nile Therapy`,
+    description: (lang === 'ar' ? `${n}، ${f.ar.role.replace(/\s*\([A-Z]{2,4}\)/, '')} في Nile Therapy: ${f.ar.spec}. احجز كشفاً منزلياً معه، والدفع نقداً بعد الجلسة.` : `${n}, ${f.en.role} at Nile Therapy: ${f.en.spec}. Book a home assessment with him and pay cash after the session.`).slice(0, 160),
+    ld: [{ '@context': 'https://schema.org', '@type': 'Person', name: f[lang].name, alternateName: f[other].name, jobTitle: f[lang].role, description: f[lang].spec,
+      worksFor: { '@type': 'MedicalBusiness', name: 'Nile Therapy', url: SITE } },
+      crumbLd(lang === 'ar' ? [['من نحن', '/mn-nhn'], [n, founderPath(f, 'ar')]] : [['About', '/en/about'], [n, founderPath(f, 'en')]])],
+    body: founderPage(f, lang) });
+}
+
 add({ path: '/en/book', lang: 'en', pair: '/hjz-almwaayd', title: 'Book a Home Physiotherapy Session | Nile Therapy', bodyClass: 'is-booking',
   description: 'Book a physiotherapy session at your home with Nile Therapy. Fill in the form and our team will call you; pay after the session.',
   body: p => pageHead('Book a session', 'Tell us a little about your case and our team will call you to confirm the best time.') + `<section class="sec"><div class="wrap book-layout">${bookingForm('en')}${bookingAside('en')}</div></section>` });
@@ -709,7 +756,7 @@ for (const a of ARTICLES) {
 }
 add(articlePage('en', 'Home Physiotherapy: Your First Visit', 'How a home physiotherapy visit with Nile Therapy works, who it helps, what the first assessment includes and how to prepare.',
   `<h2>Who home physiotherapy helps</h2><ul><li>People recovering from surgery (joint replacement, fractures, spine surgery).</li><li>Patients after a stroke or with other neurological conditions.</li><li>Older adults who find travelling to a clinic hard.</li><li>Patients discharged from hospital or intensive care who still need close follow-up.</li><li>Anyone with pain that limits daily life: neck, back, knee or shoulder.</li></ul>
-  <h2>Your first visit</h2><p>Your first session is a full assessment (about 2 hours). The physiotherapist reviews your medical history and any reports or scans, then checks movement, strength, joint range, balance and pain. You leave with a clear plan: the goals, the number of sessions and a home exercise program.</p>
+  <h2>Your first visit</h2><p>Your first session is a full assessment (about 90 minutes). Your physiotherapy doctor reviews your medical history and any reports or scans, then checks movement, strength, joint range, balance and pain. Your doctor then plans your treatment: the goals, the number of sessions and a home exercise program.</p>
   <h2>How to prepare</h2><ul><li>Have your reports, scans and medication list ready.</li><li>Wear comfortable clothes that let the affected area move.</li><li>Clear a little space to move around, and have a firm chair nearby.</li><li>Write down your questions and what you want to be able to do again.</li></ul>
   <h2>After the visit</h2><p>Sessions follow the plan, with regular reassessment so the program keeps up with your progress. With Nile Therapy you book online, a licensed physiotherapist near you visits, and you pay cash after the session.</p>`,
   HOMECARE_EN, '2026-11-23', 'icu', '/en/resources', 'Resources'));

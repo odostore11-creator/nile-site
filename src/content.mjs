@@ -9,7 +9,7 @@ export const GA = 'G-R0FRHE75S3';
 
 // Bookable services (the old "online store"): pay cash at the visit.
 export const SERVICES = [
-  { key: 'home-assessment', path: '/kshf-mnzla-w-jlsh-awla-', price: 800, minutes: 120, img: 'neck-exam',
+  { key: 'home-assessment', path: '/kshf-mnzla-w-jlsh-awla-', price: 1200, minutes: 90, img: 'neck-exam',
     ar: { name: 'كشف منزلي وجلسة أولى', short: 'تقييم شامل في بيتك وخطة علاج مخصصة',
       lead: 'كشف منزلي احترافي يشمل تقييم شامل للحركة والألم و الحالة الطبية لتحديد المشكلة بدقة ووضع خطة علاج وبرنامج تأهيلي مخصص',
       body: ['نقدّم خدمة كشف منزلي متكامل في العلاج الطبيعي على يد دكاترة علاج طبيعي مؤهلين، تبدأ بدراسة الحالة الطبية والتاريخ المرضي بشكل دقيق، يليها تقييم طبي ووظيفي شامل يشمل الحركة، القوة العضلية، مدى المفاصل، ومستوى الألم باستخدام أدوات تقييم معتمدة. يهدف هذا التقييم إلى الوصول للتشخيص الوظيفي الصحيح وتحديد السبب الجذري للمشكلة، وليس فقط التعامل مع الأعراض.',
@@ -20,7 +20,7 @@ export const SERVICES = [
       body: ['A qualified physiotherapist comes to your home. We start with your medical history, then a full medical and functional assessment: movement, muscle strength, joint range and pain level, using validated assessment tools. The goal is the right functional diagnosis and the root cause, not just the symptoms.',
         'We also look at how you move in daily life, risk factors, and any reports or scans you have. From this we build a treatment plan around your goals, with a clear number of sessions, the techniques we will use, and a home exercise program based on current best practice.',
         'Suitable for orthopedic and neurological conditions, recovery after surgery, and older adults, with regular follow-up and plan updates for the best possible results at home.'] } },
-  { key: 'orthopedic', path: '/jlsat-alalaj-altbyaa-llazam-jrahtha', price: 500, minutes: 60, img: 'ortho',
+  { key: 'orthopedic', path: '/jlsat-alalaj-altbyaa-llazam-jrahtha', price: 800, minutes: 60, img: 'ortho',
     ar: { name: 'جلسات العلاج الطبيعي للعظام وجراحتها', short: 'تقليل الألم واستعادة الحركة بعد الإصابات والعمليات',
       lead: 'تقييم وعلاج وتأهيل متكامل لاستعادة الحركة وتقليل الألم وتحسين الوظيفة',
       body: ['نقدّم جلسات علاج طبيعي متخصصة للتعامل مع أمراض العظام، الإصابات المختلفة، وحالات ما بعد الجراحات، على يد دكاترة علاج طبيعي مؤهلين. تبدأ الخدمة بدراسة الحالة الطبية والتاريخ المرضي، يليها تقييم طبي ووظيفي شامل يشمل مدى الحركة، القوة العضلية، ومستوى الألم.',
@@ -31,7 +31,7 @@ export const SERVICES = [
       body: ['Specialized physiotherapy sessions for bone and joint conditions, injuries and recovery after surgery, delivered by qualified physiotherapists. Every plan starts with your medical history and a full assessment of range of motion, strength and pain.',
         'We find the main cause of the problem and design a program just for you: chronic conditions, sports injuries, or rehabilitation after fractures, joint replacement and ligament repair.',
         'Sessions combine modern techniques, guided exercises and continuous follow-up, plus home guidance to speed up recovery and get you back to daily life safely.'] } },
-  { key: 'neuro', path: '/jlsat-alalaj-altbyaa-lamradh-almkh-w-alaasab-w-asabat-alhbl-alshwka-w-jrahthm-', price: 500, minutes: 120, img: 'neuro',
+  { key: 'neuro', path: '/jlsat-alalaj-altbyaa-lamradh-almkh-w-alaasab-w-asabat-alhbl-alshwka-w-jrahthm-', price: 800, minutes: 120, img: 'neuro',
     ar: { name: 'جلسات العلاج الطبيعي لأمراض المخ والأعصاب وإصابات الحبل الشوكي وجراحتهم', short: 'تأهيل عصبي للحركة والتوازن والاستقلالية',
       lead: 'تأهيل عصبي متكامل لتحسين الحركة والتوازن واستعادة الوظائف الحركية بأمان',
       body: ['نقدّم جلسات علاج طبيعي متخصصة في التأهيل العصبي للتعامل مع أمراض المخ والأعصاب، إصابات الحبل الشوكي، وحالات ما بعد الجراحات، على يد دكاترة علاج طبيعي مؤهلين. تبدأ الخدمة بدراسة الحالة الطبية والتاريخ المرضي، يليها تقييم طبي ووظيفي شامل يشمل الحركة، التوازن، الإحساس، التناسق العضلي العصبي، ومستوى الاستقلال الوظيفي.',

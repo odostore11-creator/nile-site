@@ -159,6 +159,10 @@
   form.date.min = today; if (!form.date.value) form.date.value = today;
   const svc = new URLSearchParams(location.search).get('service');
   if (svc && [...form.service.options].some(o => o.value === svc)) form.service.value = svc;
+  // "Book with this doctor" from a founder's profile page: ?doctor=<key> shows who and sends it with the booking.
+  const doc = new URLSearchParams(location.search).get('doctor');
+  const pick = doc && form.querySelector(`.doc-pick[data-doc="${CSS.escape(doc)}"]`);
+  if (pick) { pick.hidden = false; form.doctor.value = doc; }
   try { // values typed in the home page's quick form
     const q = JSON.parse(sessionStorage.getItem('nt_quick') || 'null');
     if (q) {
