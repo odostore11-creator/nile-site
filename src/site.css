@@ -911,6 +911,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .prof-price span { display: block; margin-top: 2px; } .prof-book .small { margin: 0; font-size: 14px; line-height: 1.7; }
 .doc-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; background: var(--mint-soft); color: var(--deep); }
 .doc-pick[hidden] { display: none; }
+img.f-mark.f-pic { object-fit: cover; display: block; }
 .doc-pick .ic { width: 18px; height: 18px; color: var(--teal); } .doc-pick a { margin-inline-start: auto; font-size: 14px; font-weight: 600; }
 .booking select + small { display: block; margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 @media (max-width: 640px) { .prof-top { grid-template-columns: 1fr; gap: 14px; } .prof-top .f-mark { width: 72px; height: 72px; border-radius: 20px; } }

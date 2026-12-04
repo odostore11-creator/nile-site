@@ -14,18 +14,18 @@ export const FOUNDERS = [
 // Each founder's profile page (from their CVs, 2026-12). No phone numbers or emails here: the site only shows the company's
 // contact details. A founder without a profile gets a short page (name, specialty, book with them).
 export const FOUNDER_PAGES = {
-  mostafa: { slug: 'mostafa-ismail',
-    ar: { about: 'دكتور علاج طبيعي متخصص في علاج العظام والعضلات بالعلاج اليدوي، وفي تأهيل ما بعد الجلطات وإصابات الملاعب والعمليات. يضع لكل مريض خطة تأهيل خاصة بحالته، ومهتم بتنسيق رحلة العلاج للمرضى القادمين من خارج مصر (السياحة العلاجية).',
+  mostafa: { slug: 'mostafa-ismail', photo: 'founder-mostafa',
+    ar: { about: 'دكتور علاج طبيعي بخبرة حوالي 5 سنوات، متخصص في علاج العظام والعضلات بالعلاج اليدوي، وفي تأهيل ما بعد الجلطات وإصابات الملاعب والعمليات. يضع لكل مريض خطة تأهيل خاصة بحالته، ومهتم بتنسيق رحلة العلاج للمرضى القادمين من خارج مصر (السياحة العلاجية).',
       helps: ['التأهيل بعد الجلطات الدماغية', 'إصابات الملاعب والرياضيين', 'التأهيل بعد عمليات العظام', 'آلام الظهر والرقبة والمفاصل', 'العلاج اليدوي للعظام والعضلات', 'المرضى القادمون من خارج مصر'],
-      work: [['مؤسس شريك والمدير التنفيذي', 'Nile Therapy'], ['دكتور علاج طبيعي', 'حالات العظام والأعصاب، بما فيها ما بعد العمليات والحالات المزمنة']],
+      work: [['مؤسس شريك والمدير التنفيذي', 'Nile Therapy'], ['دكتور علاج طبيعي (حوالي 5 سنوات)', 'حالات العظام والأعصاب، بما فيها ما بعد العمليات والحالات المزمنة، لمرضى من مصر وخارجها']],
       study: [['بكالوريوس العلاج الطبيعي', 'جامعة القاهرة، دفعة 2023'], ['دبلومة العلاج اليدوي', 'تقنيات متقدمة لاضطرابات العظام والعضلات']],
       langs: 'العربية، الإنجليزية' },
-    en: { about: 'A physiotherapy doctor who focuses on musculoskeletal care and manual therapy, and on rehabilitation after stroke, sports injuries and surgery. He builds each patient a plan around their own case, and coordinates care for patients travelling to Egypt for treatment (medical tourism).',
+    en: { about: 'A physiotherapy doctor with about 5 years of experience, focused on musculoskeletal care and manual therapy, and on rehabilitation after stroke, sports injuries and surgery. He builds each patient a plan around their own case, and coordinates care for patients travelling to Egypt for treatment (medical tourism).',
       helps: ['Rehabilitation after a stroke', 'Sports injuries', 'Rehabilitation after orthopedic surgery', 'Back, neck and joint pain', 'Manual therapy for muscles and joints', 'Patients travelling to Egypt for treatment'],
-      work: [['Co-founder & CEO', 'Nile Therapy'], ['Physiotherapy doctor', 'Musculoskeletal and neurological cases, including post-operative and chronic conditions']],
+      work: [['Co-founder & CEO', 'Nile Therapy'], ['Physiotherapy doctor (about 5 years)', 'Musculoskeletal and neurological cases, including post-operative and chronic conditions, for local and international patients']],
       study: [['Bachelor of Physical Therapy', 'Cairo University, class of 2023'], ['Manual Therapy Diploma', 'Advanced techniques for musculoskeletal disorders']],
       langs: 'Arabic, English' } },
-  abdelrahman: { slug: 'abdelrahman-sameh',
+  abdelrahman: { slug: 'abdelrahman-sameh', photo: 'founder-abdelrahman',
     ar: { about: 'دكتور علاج طبيعي وباحث، متخصص في تأهيل القلب والصدر والعناية المركزة والباطنة. عمل في عناية مركزة بها 35 سريراً، ويتابع مرضى القلب والصدر في بيوتهم. يدرس دبلومة الدراسات العليا في تأهيل القلب والصدر والعناية المركزة بجامعة بنها، وكان كاتباً ومحرراً في موقع Physiopedia العالمي.',
       helps: ['بعد الخروج من العناية المركزة أو المستشفى', 'أمراض القلب والصدر والتنفس', 'العلاج الطبيعي للصدر', 'قبل العمليات وبعدها', 'كبار السن وضعف الحركة', 'التأهيل العصبي والعظام'],
       work: [['مؤسس شريك والمدير التقني، ودكتور علاج طبيعي', 'Nile Therapy، منذ 2025'], ['دكتور علاج طبيعي في العناية المركزة', 'مستشفى التيسير التخصصي، الزقازيق (2025–2026)'], ['دكتور علاج طبيعي', 'ألفا كير، العبور (2025–2026)'], ['دكتور علاج طبيعي', 'مستشفى الزقازيق العام (2025–2026)'], ['كاتب ومحرر', 'Physiopedia، المملكة المتحدة عن بُعد (2024–2025)']],
@@ -38,7 +38,8 @@ export const FOUNDER_PAGES = {
       study: [['Postgraduate Diploma, Cardiopulmonary & ICU Rehabilitation', 'Benha University (from November 2026)'], ['Bachelor of Physical Therapy and Rehabilitation Medicine', 'Benha University, 2025']],
       training: ['ICU physiotherapy', 'Basic Life Support (BLS)', 'Manual therapy and dry needling', 'Lymphedema management', 'Diagnostic ultrasound for muscle and nerve', 'Spine and musculoskeletal assessment', 'Systematic reviews (Cochrane, Johns Hopkins)'],
       langs: 'Arabic, English, French, German (basic)' } },
-  ahmed: { slug: 'ahmed-nader' },
+  // Hidden until his CV arrives (Omar, 2026-12-04): no profile page and no link on his card. Set off: false to show it.
+  ahmed: { slug: 'ahmed-nader', photo: 'founder-ahmed', off: true },
 };
 
 export const FAQ = {

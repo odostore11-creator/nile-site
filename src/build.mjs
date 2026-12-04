@@ -506,8 +506,11 @@ function priceStrip(p, lang, { heading = true, home = false } = {}) {
 // Until the portraits arrive: each founder's mark is the Nile Therapy lotus holding their specialty
 // (neuromuscular → brain, cardiopulmonary/critical care → heart). On hover the side petals open a little.
 // Each founder's profile page: /dr-<slug> (Arabic) and /en/founders/<slug>.
+const hasPage = f => FOUNDER_PAGES[f.key] && !FOUNDER_PAGES[f.key].off;
 const founderPath = (f, lang) => lang === 'ar' ? `/dr-${FOUNDER_PAGES[f.key].slug}` : `/en/founders/${FOUNDER_PAGES[f.key].slug}`;
 const founderMark = f => {
+  const pic = FOUNDER_PAGES[f.key]?.photo;
+  if (pic) return `<img class="f-mark f-pic" src="{A}img/${pic}.webp" alt="" width="320" height="320" loading="lazy" decoding="async">`;
   const ic = /neuro/i.test(f.en.spec) ? 'brain' : 'heart';
   return `<span class="f-mark" aria-hidden="true"><svg class="f-lotus" viewBox="0 0 100 100">${LOTUS}</svg><svg class="f-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></span>`;
 };
@@ -524,14 +527,14 @@ function founders(lang, heading = true, { feature = false, p = '/' } = {}) {
   <ol class="ff-list">${FOUNDERS.map(f => `<li class="ff-item">
     ${withPhotos ? `<img class="ff-photo" src="{A}img/${photo(f)}-600.webp" alt="" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
     <div><h3>${f[lang].name}</h3><p class="ff-plain">${f[lang].plain}</p><p class="ff-meta">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p>
-      <a class="ff-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a></div></li>`).join('')}</ol>
+      ${hasPage(f) ? `<a class="ff-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a>` : ''}</div></li>`).join('')}</ol>
 </div></section>`;
   return `<section class="sec" id="founders"><div class="wrap">
   ${heading ? `<div class="sec-head"><h2>${ar ? 'المؤسسون' : 'Meet the founders'}</h2><p>${ar ? 'ثلاثة دكاترة علاج طبيعي أسّسوا Nile&nbsp;Therapy، ومعهم فريق من دكاترة العلاج الطبيعي يزورونك في بيتك.' : 'Three physiotherapy doctors founded Nile Therapy, with a team of physiotherapy doctors who visit you at home.'}</p></div>` : ''}
   <div class="founders${withPhotos ? ' with-photos' : ''}">${FOUNDERS.map(f => `<article class="founder">
     ${withPhotos ? `<img class="f-photo" src="{A}img/${photo(f)}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600" loading="lazy" decoding="async">` : founderMark(f)}
     <div><p class="role">${f[lang].spec}</p><h3>${f[lang].name}</h3><p class="spec">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p>
-      <a class="f-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a></div></article>`).join('')}</div>
+      ${hasPage(f) ? `<a class="f-link" href="${rel(p, founderPath(f, lang))}" data-track="founder:${f.key}">${ar ? 'الملف الشخصي والحجز' : 'Profile & booking'} ${icon('arrow', 'flip')}</a>` : ''}</div></article>`).join('')}</div>
 </div></section>`;
 }
 // Patient reviews: the single real quote until the founders send more (pending.mjs REVIEWS, 2+ to show the grid).
@@ -601,7 +604,7 @@ function bookingForm(lang) {
     : { name: 'Full name', phone: 'Mobile number (WhatsApp if possible)', gov: 'Governorate', addr: 'Address or area', addrPh: 'e.g. Nasr City, Makram Ebeid St.', loc: 'Share your location (optional)', locBtn: 'Use my current location', locHelp: 'Helps us send the nearest doctor. Or paste a Google Maps link.', service: 'Service', choose: 'Choose…', other: 'Other / not sure', date: 'Preferred day', time: 'Preferred time', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', any: 'Any time', complaint: 'Complaint or condition', complaintPh: 'e.g. neck pain for a month, or rehab after knee surgery', consent: 'I agree that Nile Therapy keeps my details to arrange sessions and contact me.', send: 'Send booking request', note: "We'll call you to confirm. Pay cash after the session.", s1: 'Your details', email: 'Email (optional)', emailHelp: 'We will email you a summary of your booking.', s2: 'About the visit', req: 'required' };
   const star = `<span class="req" aria-hidden="true">*</span>`;
   return `<form class="card booking" id="booking" novalidate data-lang="${lang}" aria-describedby="booking-err">
-  ${FOUNDERS.map(x => `<p class="doc-pick" data-doc="${x.key}" hidden>${icon('check')}<span>${ar ? `الحجز مع <b>${x.ar.name}</b>` : `Booking with <b>${x.en.name}</b>`}</span> <a href="?" data-doc-clear>${ar ? 'أي دكتور متاح' : 'Any available doctor'}</a></p>`).join('')}
+  ${FOUNDERS.filter(hasPage).map(x => `<p class="doc-pick" data-doc="${x.key}" hidden>${icon('check')}<span>${ar ? `الحجز مع <b>${x.ar.name}</b>` : `Booking with <b>${x.en.name}</b>`}</span> <a href="?" data-doc-clear>${ar ? 'أي دكتور متاح' : 'Any available doctor'}</a></p>`).join('')}
   <input type="hidden" name="doctor" value="">
   <p class="step-label"><span>1</span>${f.s1}</p>
   ${forWhom(lang, 'b')}
@@ -679,10 +682,11 @@ function founderPage(f, lang) {
   const book = ar ? '/hjz-almwaayd' : '/en/book';
   const wa = `https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(ar ? `مرحباً، أريد حجز كشف منزلي مع ${f.ar.name}` : `Hello, I would like to book a home assessment with ${f.en.name}`)}`;
   const photo = PHOTOS.founders?.[f.key];
+  const pic = FOUNDER_PAGES[f.key].photo;
   const list = (title, rows) => rows?.length ? `<section class="prof-sec"><h2>${title}</h2><ul class="prof-rows">${rows.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section>` : '';
   const chips = (title, xs) => xs?.length ? `<section class="prof-sec"><h2>${title}</h2><ul class="prof-chips">${xs.map(x => `<li>${x}</li>`).join('')}</ul></section>` : '';
   return p => `<section class="page-head prof-head"><div class="wrap prof-top">
-      ${photo ? `<img class="prof-photo" src="{A}img/${photo}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600">` : founderMark(f)}
+      ${photo ? `<img class="prof-photo" src="{A}img/${photo}-600.webp" alt="${esc(f[lang].name)}" width="600" height="600">` : pic ? `<img class="prof-photo" src="{A}img/${pic}.webp" alt="${esc(f[lang].name)}" width="320" height="320">` : founderMark(f)}
       <div><p class="crumbs"><a href="${rel(p, ar ? '/mn-nhn' : '/en/about')}#founders">${ar ? 'المؤسسون' : 'The founders'}</a></p>
       <h1>${f[lang].name}</h1><p class="prof-role">${f[lang].role.replace(/\s*\([A-Z]{2,4}\)/, '')}</p><p class="lead">${f[lang].spec}</p></div></div></section>
   <section class="sec"><div class="wrap book-layout prof">
@@ -702,7 +706,7 @@ function founderPage(f, lang) {
       <p class="muted small">${ar ? 'لو الدكتور مش متاح في اليوم اللي تختاره، نتصل بك ونتفق على أقرب موعد.' : "If the doctor isn't free on the day you pick, we call you to agree the nearest time."}</p>
     </aside></div></section>` + ctaBand(p, lang);
 }
-for (const f of FOUNDERS) for (const lang of ['ar', 'en']) {
+for (const f of FOUNDERS.filter(hasPage)) for (const lang of ['ar', 'en']) {
   const other = lang === 'ar' ? 'en' : 'ar', n = f[lang].name;
   add({ path: founderPath(f, lang), lang, pair: founderPath(f, other),
     title: lang === 'ar' ? `${n} | Nile Therapy` : `${n}, ${f.en.role} | Nile Therapy`,
