@@ -514,6 +514,16 @@ const founderMark = f => {
   const ic = /neuro/i.test(f.en.spec) ? 'brain' : 'heart';
   return `<span class="f-mark" aria-hidden="true"><svg class="f-lotus" viewBox="0 0 100 100">${LOTUS}</svg><svg class="f-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[ic]}</svg></span>`;
 };
+// A slow band of the conditions we treat (Kepler-style marquee): pauses on hover/focus, still for reduced motion.
+// Two copies of the list make the loop seamless; the second is hidden from screen readers.
+const TICKER = {
+  ar: ['الجلطات', 'آلام الظهر والرقبة', 'الركبة والمفاصل', 'قبل العمليات وبعدها', 'العناية المركزة', 'إصابات الملاعب', 'كبار السن', 'الأعصاب والعضلات'],
+  en: ['Stroke', 'Back and neck pain', 'Knees and joints', 'Before and after surgery', 'Intensive care', 'Sports injuries', 'Older adults', 'Nerves and muscles'],
+};
+function ticker(lang) {
+  const list = (hidden) => `<ul class="tk-list"${hidden ? ' aria-hidden="true"' : ''}>${TICKER[lang].map(x => `<li>${x}</li>`).join('')}</ul>`;
+  return `<section class="tk" aria-label="${lang === 'ar' ? 'حالات نعالجها' : 'Conditions we treat'}"><div class="tk-track">${list(false)}${list(true)}</div></section>`;
+}
 function founders(lang, heading = true, { feature = false, p = '/' } = {}) {
   const ar = lang === 'ar';
   const photo = f => PHOTOS.founders?.[f.key];
@@ -651,7 +661,7 @@ const enArticleList = [{ path: NECK_EN, img: 'neck-exam', tag: 'Medical article'
   { path: HOMECARE_EN, img: 'home-visit', tag: 'Home care', title: 'Physiotherapy at Home: What to Expect From Your First Visit', lead: 'How a home physiotherapy visit works, who it helps, and how to get ready for it.' }];
 
 const statsConfirmed = () => !!STATS && ['partners', 'cities', 'patients', 'rating'].filter(k => STATS[k] != null).length >= 2;
-const homeBody = lang => p => hero(p, lang) + statement(lang) + (statsConfirmed() ? stats(lang) : '') + finder(p, lang) + founders(lang, true, { feature: true, p }) + timeline(lang) + priceStrip(p, lang, { home: true }) + visits(lang) + reviews(lang) + faq(lang)
+const homeBody = lang => p => hero(p, lang) + statement(lang) + (statsConfirmed() ? stats(lang) : '') + finder(p, lang) + founders(lang, true, { feature: true, p }) + ticker(lang) + timeline(lang) + priceStrip(p, lang, { home: true }) + visits(lang) + reviews(lang) + faq(lang)
   + `<section class="sec"><div class="wrap"><div class="sec-head split-head"><h2>${lang === 'ar' ? 'من مقالاتنا' : 'From our articles'}</h2><a class="more" href="${rel(p, lang === 'ar' ? '/almqalat' : '/en/resources')}">${lang === 'ar' ? 'كل المقالات' : 'All articles'} ${icon('arrow', 'flip')}</a></div>${articleCards(p, lang, (lang === 'ar' ? arArticleList : enArticleList).filter(x => x.img !== SPEC_PAGES.find(s => s.key === FINDER[0].key).img).slice(0, 3)).replace('class="posts"', 'class="posts feature"')}</div></section>`
   + ctaBand(p, lang);
 add({ path: '/', lang: 'ar', pair: '/en', title: 'Nile Therapy | العلاج الطبيعي في المنزل - شركة النيل للعلاج الطبيعي', ld: [faqLd('ar')],
