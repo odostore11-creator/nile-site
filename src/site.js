@@ -329,3 +329,11 @@
   addEventListener('resize', run);
   run();
 })();
+
+// The particle lotus behind the home hero: loaded only when the page has one, after everything else has loaded.
+(() => {
+  const c = document.querySelector('canvas.hero-lotus'), me = document.currentScript;
+  if (!c || !me || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const add = () => { const s = document.createElement('script'); s.src = me.src.replace('site.js', 'lotus.js'); s.async = true; document.body.appendChild(s); };
+  document.readyState === 'complete' ? add() : addEventListener('load', add, { once: true });
+})();

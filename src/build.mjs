@@ -288,7 +288,7 @@ function hero(p, lang) {
   const facts = ar ? [`كشف كامل حوالي ${SERVICES[0].minutes} دقيقة`, 'في بيتك', 'الدفع نقداً بعد الجلسة', 'بمتابعة دكتور علاج طبيعي']
     : [`A full assessment, about ${SERVICES[0].minutes} min`, 'At your home', 'Pay cash after the session', 'Followed by a physiotherapy doctor'];
   const kit = phoneKit(lang);
-  return `<section class="hero lift"><div class="hero-panel"><div class="hero-bgmap" aria-hidden="true">${egyptArt(lang)}</div><div class="wrap hero-in solo">
+  return `<section class="hero lift"><div class="hero-panel"><div class="hero-bgmap" aria-hidden="true">${egyptArt(lang)}</div><canvas class="hero-lotus" aria-hidden="true"></canvas><div class="wrap hero-in solo">
   <div class="hero-text">
     <h1>${ar ? `علاجك يوصلك <span class="mark">لحد بيتك</span>` : `Physiotherapy that comes <span class="mark">to your home</span>`}</h1>
     <p class="lead">${ar ? `نبدأ بكشف كامل في البيت لمدة ${SERVICES[0].minutes} دقيقة، ثم خطة علاج طبيعي يتابعها دكتور علاج طبيعي، لك أو لحد من عيلتك.` : `We start with a full ${SERVICES[0].minutes}-minute assessment at home, then a physiotherapy plan followed up by a physiotherapy doctor, for you or someone in your family.`}</p>
@@ -797,6 +797,7 @@ const copyDir = (from, to) => { fs.mkdirSync(to, { recursive: true }); for (cons
 copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
 fs.copyFileSync(path.join(ROOT, 'src', 'site.css'), path.join(DIST, 'assets', 'site.css'));
 fs.copyFileSync(path.join(ROOT, 'src', 'site.js'), path.join(DIST, 'assets', 'site.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'lotus.js'), path.join(DIST, 'assets', 'lotus.js'));
 for (const pg of P) {
   const out = path.join(DIST, fileFor(pg.path));
   fs.mkdirSync(path.dirname(out), { recursive: true });
