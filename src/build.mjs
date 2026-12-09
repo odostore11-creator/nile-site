@@ -336,7 +336,7 @@ const FINDER = [
 ];
 // In the finder answers for stroke/nerves, surgery and intensive care: which founders share that specialty (a plain
 // fact from their profiles, linking the problem the visitor picked to the people behind the plan).
-const FINDER_SPEC = { neuro: /neuro/i, surgery: /perioperative/i, icu: /critical care/i };
+const FINDER_SPEC = { neuro: /neuro/i, surgery: /perioperative/i, icu: /intensive care/i };
 function finderFounders(key, lang) {
   const re = FINDER_SPEC[key]; if (!re) return '';
   const names = FOUNDERS.filter(x => re.test(x.en.spec)).map(x => x[lang].name);
